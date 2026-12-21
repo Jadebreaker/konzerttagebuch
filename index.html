@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Konzert-Tagebuch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
+<style>
+  :root { --papier:#ffffff; --linie:#cfe3f7; --tinte:#3d3a66; --leder:#c9b8ee; --bg1:#ffe3ec; --bg2:#e3f0ff; --schrift:"Caveat","Segoe Print",cursive; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px;
+         background:linear-gradient(135deg,var(--bg1),var(--bg2)); color:var(--tinte);
+         font:24px var(--schrift); }
+  #buch { width:100%; max-width:960px; display:grid; grid-template-columns:1fr 1fr;
+          background:var(--leder); padding:14px; border-radius:14px;
+          box-shadow:0 18px 40px rgba(90,70,140,.3); perspective:1800px; }
+  .seite { position:relative; min-width:0; min-height:620px; padding:32px 32px 70px;
+           background:var(--papier); overflow-wrap:anywhere; }
+  #links { border-radius:6px 0 0 6px; box-shadow:inset -30px 0 30px -22px rgba(120,100,170,.25); }
+  #rechts { border-radius:0 6px 6px 0; box-shadow:inset 30px 0 30px -22px rgba(120,100,170,.25); }
+  h1,h2 { margin:0 0 20px; text-align:center; }
+  p, ol { margin:0; line-height:36px; white-space:pre-line; }
+  .linien { background-image:repeating-linear-gradient(transparent 0 35px,var(--linie) 35px 36px); }
+  input,button,textarea,select { font:inherit; color:inherit; max-width:100%; }
+  input,textarea { width:100%; background:transparent; border:none; border-bottom:2px solid var(--linie); }
+  input[type=file] { font-size:18px; }
+  button { cursor:pointer; background:transparent; border:2px solid var(--tinte); border-radius:8px; padding:4px 14px; }
+  .menu { display:block; width:100%; margin-bottom:18px; font-size:28px; }
+  .menu:nth-of-type(1) { background:#ffd6e4; }
+  .menu:nth-of-type(2) { background:#d6ecff; }
+  .menu:nth-of-type(3) { background:#d9f5e3; }
+  .menu:nth-of-type(4) { background:#fff2c6; }
+  .menu { border-color:transparent; }
+  .eintrag { display:block; width:100%; border:none; border-bottom:2px solid var(--linie);
+             border-radius:0; text-align:left; }
+  .seite img { display:block; max-width:80%; margin:0 auto 20px; border:8px solid white;
+               box-shadow:0 2px 8px rgba(0,0,0,.3); transform:rotate(-2deg); }
+  .ecke { position:absolute; bottom:0; width:64px; height:64px; border:none; border-radius:0; padding:0; }
+  #vor { right:0; background:linear-gradient(315deg,var(--leder) 50%,#ffd6e4 50%,#fff 75%); }
+  #zurueck { left:0; background:linear-gradient(45deg,var(--leder) 50%,#ffd6e4 50%,#fff 75%); }
+  .start { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); font-size:20px; }
+  .vorwaerts #rechts { transform-origin:left; animation:blatt .5s ease-out; }
+  .rueckwaerts #links { transform-origin:right; animation:blattzurueck .5s ease-out; }
+  @keyframes blatt { from { transform:rotateY(-90deg); } }
+  @keyframes blattzurueck { from { transform:rotateY(90deg); } }
+  @media (prefers-reduced-motion:reduce) { #buch * { animation:none !important; } }
+  @media (max-width:700px) { #buch { grid-template-columns:1fr; } .seite { min-height:320px; } }
+  /* Deko: Washi-Tape, Noten und Sticker */
+  .seite::before { content:""; position:absolute; top:-6px; left:50%; width:120px; height:26px;
+    transform:translateX(-50%) rotate(-3deg); pointer-events:none;
+    background:repeating-linear-gradient(45deg,#ffd6e4cc 0 10px,#fff0f5cc 10px 20px); }
+  #rechts::before { transform:translateX(-50%) rotate(3deg);
+    background:repeating-linear-gradient(45deg,#d9f5e3cc 0 10px,#f0fcf4cc 10px 20px); }
+  .seite::after { position:absolute; top:10px; font-size:26px; pointer-events:none; }
+  #links::after { content:"🎵 ✨"; left:12px; transform:rotate(-12deg); }
+  #rechts::after { content:"🎸 💜"; right:12px; transform:rotate(12deg); }
+  .sticker { white-space:pre-line; font-size:56px; text-align:center; line-height:1.4; margin-top:24px; }
+  .seite img.logo { display:block; height:72px; max-width:100%; object-fit:contain; margin:0 auto;
+    padding:8px 16px; background:#3d3a66; border:none; border-radius:12px; transform:none; }
+  /* Logo oben rechts, der Text fließt links daran vorbei */
+  .datum { white-space:nowrap; }
+  .logoplatz { float:right; width:30%; margin:0 0 8px 16px; text-align:center; }
+  .seite .logoplatz img.logo { width:100%; height:auto; aspect-ratio:1; margin:0; }
+  .aktionen { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; gap:12px; }
+  .aktionen button { font-size:20px; }
+  #gross { border:none; padding:0; background:transparent; max-width:95vw; max-height:95vh; }
+  #gross::backdrop { background:rgba(30,20,50,.85); }
+  #gross img { display:block; max-width:95vw; max-height:92vh; cursor:zoom-out; }
+  .menu:nth-of-type(5) { background:#eee3ff; }
+  .farbe { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .ohne-deko .seite::before, .ohne-deko .seite::after, .ohne-deko .sticker { display:none; }
+  /* Startseite: alles mittig */
+  .seite.mitte { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+  .mitte .menu { max-width:320px; }
+  .mitte input { max-width:260px; text-align:center; margin-bottom:12px; }
+  [hidden] { display:none !important; }
+</style>
+
+<div id="buch">
+  <div class="seite" id="links"></div>
+  <div class="seite" id="rechts"></div>
+</div>
+<dialog id="gross" onclick="this.close()"><img alt="Vergrößertes Bild"></dialog>
+<div id="formular" hidden>
+<div class="eingabe linien">
+  <label>Datum <input id="datum" type="date"></label>
+  <input id="band" placeholder="Künstler">
+  <input id="tour" placeholder="Tour">
+  <input id="stadt" placeholder="Stadt">
+  <input id="ort" placeholder="Venue">
+  <input id="support" placeholder="Support / Vorband">
+  <textarea id="features" placeholder="Features: Gast und Song, einer pro Zeile"></textarea>
+  <textarea id="setlist" rows="5" placeholder="Setlist (freiwillig), ein Song pro Zeile"></textarea>
+  <label>Setlist-Bewertung
+    <select id="sterne">
+      <option value="0">keine</option><option value="1">★</option><option value="2">★★</option>
+      <option value="3">★★★</option><option value="4">★★★★</option><option value="5">★★★★★</option>
+    </select>
+  </label>
+  <input id="crew" placeholder="My Concert Crew">
+  <input id="missed" placeholder="I missed this song">
+  <input id="best" placeholder="Best song of the evening">
+  <label>Eigenes Logo (freiwillig) <input id="logo" type="file" accept="image/*"></label>
+  <label>Konzertkarte <input id="foto" type="file" accept="image/*"></label>
+  <label>Merch-Bilder <input id="merch" type="file" accept="image/*" multiple></label>
+  <button onclick="speichern()">Hinzufügen</button>
+</div>
+
+</div>
+<script>
+let konzerte = JSON.parse(localStorage.getItem("konzerte")) || [];
+let besitzer = localStorage.getItem("besitzer") || "";
+let bearbeitet = null;   // Konzert, das gerade geändert wird
+let seite = 0;   // 0 = Startseite, 1 = Index, dann die Konzerte, zuletzt Zusammenfassung
+
+const buch = document.getElementById("buch");
+const links = document.getElementById("links");
+const rechts = document.getElementById("rechts");
+const formular = document.getElementById("formular").firstElementChild;
+
+async function speichern() {
+  try {
+    const datei = document.getElementById("foto").files[0];
+    const logoDatei = document.getElementById("logo").files[0];
+    const merch = [];
+    for (const bild of document.getElementById("merch").files) {
+      merch.push(await verkleinern(bild));
+    }
+    const neu = {
+      merch: merch,
+      logo: logoDatei ? await verkleinern(logoDatei, "image/png") : "",
+      band: document.getElementById("band").value,
+      datum: document.getElementById("datum").value,
+      ort: document.getElementById("ort").value,
+      tour: wert("tour"), stadt: wert("stadt"), support: wert("support"),
+      features: wert("features"), setlist: wert("setlist"), sterne: Number(wert("sterne")),
+      crew: wert("crew"), missed: wert("missed"), best: wert("best"),
+      foto: datei ? await verkleinern(datei) : ""
+    };
+    let stelle = konzerte.indexOf(bearbeitet);
+    if (stelle >= 0) {
+      // Ohne neue Auswahl bleiben die alten Bilder
+      neu.foto = neu.foto || bearbeitet.foto;
+      neu.logo = neu.logo || bearbeitet.logo;
+      if (!merch.length) neu.merch = bearbeitet.merch;
+    } else {
+      stelle = konzerte.length;
+    }
+    const liste = [...konzerte];
+    liste[stelle] = neu;
+    localStorage.setItem("konzerte", JSON.stringify(liste));
+    konzerte = liste;
+    bearbeitet = null;
+    for (const id of ["datum","band","tour","stadt","ort","support","features","setlist","crew","missed","best","foto","merch","logo"]) {
+      document.getElementById(id).value = "";
+    }
+    document.getElementById("sterne").value = "0";
+    blaettern(stelle + 2);
+  } catch (fehler) {
+    alert("Fehler: " + fehler.message);
+  }
+}
+
+function wert(id) {
+  return document.getElementById(id).value;
+}
+
+// Wievieltes Mal bei diesem Künstler? (nach Datum gezählt)
+function zaehlen(k) {
+  const name = (e) => e.band.trim().toLowerCase();
+  const gleiche = konzerte.filter((e) => name(e) === name(k));
+  gleiche.sort((x, y) => x.datum.localeCompare(y.datum));
+  return gleiche.indexOf(k) + 1;
+}
+
+async function verkleinern(datei, format = "image/jpeg") {
+  const bild = await createImageBitmap(datei);
+  const flaeche = document.createElement("canvas");
+  flaeche.width = Math.min(bild.width, 1000);
+  flaeche.height = bild.height * flaeche.width / bild.width;
+  flaeche.getContext("2d").drawImage(bild, 0, 0, flaeche.width, flaeche.height);
+  return flaeche.toDataURL(format, 0.7);
+}
+
+// Hilfsfunktion: neues Element mit Klasse und Text
+function neuesElement(art, klasse, text) {
+  const element = document.createElement(art);
+  element.className = klasse;
+  element.textContent = text;
+  return element;
+}
+
+function neuesElement(art, klasse, text) {
+  const element = document.createElement(art);
+  element.className = klasse;
+  element.textContent = text;
+  return element;
+}
+
+function knopf(ziel, text, klasse, aktion) {
+  const k = neuesElement("button", klasse, text);
+  k.onclick = aktion;
+  ziel.appendChild(k);
+  return k;
+}
+
+function leeren() {
+  links.classList.remove("mitte");
+  rechts.classList.remove("mitte");
+  links.classList.remove("linien");
+  rechts.classList.remove("linien");
+  links.textContent = "";
+  rechts.textContent = "";
+}
+
+function umschlagen(richtung) {
+  buch.classList.remove("vorwaerts", "rueckwaerts");
+  void buch.offsetWidth;   // startet die Animation neu
+  buch.classList.add(richtung);
+}
+
+function blaettern(ziel) {
+  const richtung = ziel >= seite ? "vorwaerts" : "rueckwaerts";
+  seite = ziel;
+  leeren();
+  const letzte = konzerte.length + 2;
+  if (seite === 0) startseite();
+  else if (seite === 1) index();
+  else if (seite < letzte) konzert(konzerte[seite - 2]);
+  else zusammenfassung();
+
+  if (seite > 0) {
+    knopf(links, "", "ecke", () => blaettern(seite - 1)).id = "zurueck";
+    knopf(links, "Startseite", "start", () => blaettern(0));
+  }
+  if (seite < letzte) {
+    const vor = knopf(rechts, "", "ecke", () => blaettern(seite + 1));
+    vor.id = "vor";
+    vor.setAttribute("aria-label", "Weiterblättern");
+  }
+  umschlagen(richtung);
+}
+
+// Eigene Farben, Schrift und Deko
+const standard = { leder:"#c9b8ee", bg1:"#ffe3ec", bg2:"#e3f0ff", papier:"#ffffff", tinte:"#3d3a66",
+                   schrift:'"Caveat","Segoe Print",cursive', deko:true };
+let design = { ...standard, ...JSON.parse(localStorage.getItem("design") || "{}") };
+
+function designAnwenden() {
+  for (const name of ["leder","bg1","bg2","papier","tinte","schrift"]) {
+    document.documentElement.style.setProperty("--" + name, design[name]);
+  }
+  buch.classList.toggle("ohne-deko", !design.deko);
+  localStorage.setItem("design", JSON.stringify(design));
+}
+
+function einstellungen() {
+  leeren();
+  links.appendChild(neuesElement("h2", "", "Einstellungen"));
+  function zeile(text, feld) {
+    const label = neuesElement("label", "farbe", text);
+    label.appendChild(feld);
+    links.appendChild(label);
+  }
+  for (const [name, text] of [["leder","Einband"],["bg1","Hintergrund oben"],["bg2","Hintergrund unten"],["papier","Papier"],["tinte","Schriftfarbe"]]) {
+    const feld = document.createElement("input");
+    feld.type = "color";
+    feld.style.width = "64px";
+    feld.value = design[name];
+    feld.oninput = () => { design[name] = feld.value; designAnwenden(); };
+    zeile(text, feld);
+  }
+  const auswahl = document.createElement("select");
+  for (const [text, wert] of [["Handschrift", standard.schrift], ["Schlicht", "system-ui, sans-serif"], ["Klassisch", "Georgia, serif"]]) {
+    auswahl.add(new Option(text, wert));
+  }
+  auswahl.value = design.schrift;
+  auswahl.onchange = () => { design.schrift = auswahl.value; designAnwenden(); };
+  zeile("Schriftart", auswahl);
+  const haken = document.createElement("input");
+  haken.type = "checkbox";
+  haken.style.width = "28px";
+  haken.checked = design.deko;
+  haken.onchange = () => { design.deko = haken.checked; designAnwenden(); };
+  zeile("Deko anzeigen", haken);
+  rechts.appendChild(neuesElement("p", "", "Änderungen siehst du sofort, sie werden automatisch gespeichert."));
+  knopf(rechts, "Zurücksetzen", "menu", () => { design = { ...standard }; designAnwenden(); einstellungen(); });
+  knopf(rechts, "Zurück zur Startseite", "menu", () => blaettern(0));
+}
+
+function startseite() {
+  links.classList.add("mitte");
+  rechts.classList.add("mitte");
+  links.appendChild(neuesElement("h1", "", "Mein Konzert-Tagebuch"));
+  if (!besitzer) {
+    links.appendChild(neuesElement("p", "", "Wem gehört dieses Buch?"));
+    const feld = neuesElement("input", "", "");
+    feld.placeholder = "Dein Name";
+    links.appendChild(feld);
+    knopf(links, "Speichern", "", () => {
+      besitzer = feld.value.trim();
+      localStorage.setItem("besitzer", besitzer);
+      blaettern(0);
+    });
+  } else {
+    links.appendChild(neuesElement("h2", "", "von " + besitzer));
+  }
+  // Ältestes eingetragenes Datum
+  const erstes = konzerte.map((k) => k.datum).filter(Boolean).sort()[0];
+  if (erstes) links.appendChild(neuesElement("h2", "", "Konzerte seit dem " + datumText(erstes)));
+  links.appendChild(neuesElement("div", "sticker", "🎤 🎸"));
+  knopf(rechts, "Neues Konzert eintragen", "menu", () => neuesKonzert());
+  knopf(rechts, "Bisherige Konzerte (Index)", "menu", () => blaettern(1));
+  knopf(rechts, "Konzerte anschauen", "menu", () => blaettern(konzerte.length ? 2 : 1));
+  knopf(rechts, "Zusammenfassung", "menu", () => blaettern(konzerte.length + 2));
+  knopf(rechts, "Einstellungen", "menu", einstellungen);
+}
+
+function datumText(d) {
+  return d ? d.split("-").reverse().join(".") : "";
+}
+
+function index() {
+  links.appendChild(neuesElement("h2", "", "Index"));
+  if (!konzerte.length) links.appendChild(neuesElement("p", "", "Noch keine Konzerte eingetragen."));
+  konzerte.forEach((k, i) => {
+    const text = [k.band, k.tour, datumText(k.datum)].filter(Boolean).join(" - ");
+    // erst die linke Seite füllen, dann die rechte
+    knopf(i < 12 ? links : rechts, text || "Ohne Namen", "eintrag", () => blaettern(i + 2));
+  });
+}
+
+function neuesKonzert(k) {
+  bearbeitet = k || null;
+  leeren();
+  links.appendChild(neuesElement("h2", "", k ? "Konzert bearbeiten" : "Neues Konzert"));
+  links.appendChild(formular);
+  // Felder füllen (beim neuen Konzert bleiben sie leer)
+  for (const id of ["datum","band","tour","stadt","ort","support","features","setlist","crew","missed","best"]) {
+    document.getElementById(id).value = (k && k[id]) || "";
+  }
+  document.getElementById("sterne").value = (k && k.sterne) || 0;
+  document.getElementById("foto").value = "";
+  document.getElementById("merch").value = "";
+  document.getElementById("logo").value = "";
+  formular.querySelector("button").textContent = k ? "Änderungen speichern" : "Hinzufügen";
+  rechts.appendChild(neuesElement("p", "", "Fülle aus, was du weißt, und klicke unten auf den Knopf. Beim Bearbeiten ersetzen neu gewählte Bilder die alten."));
+  knopf(rechts, "Zurück zur Startseite", "menu", () => blaettern(0));
+  umschlagen("vorwaerts");
+}
+
+// Band-Logo von TheAudioDB holen (braucht Internet)
+const logos = {};
+async function logoEinfuegen(name, eigenes) {
+  if (!name && !eigenes) return;
+  const platz = neuesElement("div", "logoplatz", "");
+  links.appendChild(platz);
+  if (eigenes) {
+    const bild = neuesElement("img", "logo", "");
+    bild.src = eigenes;
+    bild.alt = "Logo von " + name;
+    platz.appendChild(bild);
+    return;
+  }
+  try {
+    if (!(name in logos)) {
+      const antwort = await fetch("https://www.theaudiodb.com/api/v1/json/123/search.php?s=" + encodeURIComponent(name));
+      const daten = await antwort.json();
+      logos[name] = daten.artists?.[0]?.strArtistLogo || "";
+    }
+    if (logos[name]) {
+      const bild = neuesElement("img", "logo", "");
+      bild.src = logos[name];
+      bild.alt = "Logo von " + name;
+      platz.append(bild, neuesElement("small", "", "Logo: TheAudioDB"));
+    }
+  } catch (fehler) {
+    console.log("Logo nicht geladen:", fehler);
+  }
+}
+
+function konzert(k) {
+  links.classList.add("linien");
+  rechts.classList.add("linien");
+  links.appendChild(neuesElement("h2", "", k.band || "Ohne Namen"));
+  logoEinfuegen(k.band.trim(), k.logo);
+    const datum = k.datum ? k.datum.split("-").reverse().join(".") : "";
+    let ziel = links;   // erst links, später rechts
+    function zeile(titel, inhalt) {
+      const icons = { "Datum":"📅", "Künstler":"🎤", "Live gesehen":"🔁", "Tour":"🚌", "Stadt":"🏙️",
+        "Venue":"🏟️", "Support":"🥁", "Features":"🤝", "Setlist-Bewertung":"🌟", "My Concert Crew":"👯",
+        "I missed this song":"🥺", "Best song of the evening":"🔥", "Setlist":"📝" };
+      if (inhalt) ziel.appendChild(neuesElement("p", titel === "Datum" ? "datum" : "", icons[titel] + " " + titel + ": " + inhalt));
+    }
+    zeile("Datum", datum);
+    if (k.band) zeile("Live gesehen", "zum " + zaehlen(k) + ". Mal");
+    zeile("Tour", k.tour);
+    zeile("Stadt", k.stadt);
+    zeile("Venue", k.ort);
+    zeile("Support", k.support);
+    for (const bild of [k.foto, ...(k.merch || [])]) {
+      if (!bild) continue;
+      const img = document.createElement("img");
+      img.src = bild;
+      img.alt = bild === k.foto ? "Konzertkarte" : "Merch";
+      img.style.cursor = "zoom-in";
+      img.onclick = () => {
+        const gross = document.getElementById("gross");
+        gross.firstElementChild.src = bild;
+        gross.showModal();
+      };
+      links.appendChild(img);
+    }
+
+    ziel = rechts;
+    zeile("Features", k.features && "\n" + k.features);
+    zeile("Setlist-Bewertung", k.sterne && "★".repeat(k.sterne) + "☆".repeat(5 - k.sterne));
+    zeile("My Concert Crew", k.crew);
+    zeile("I missed this song", k.missed);
+    zeile("Best song of the evening", k.best);
+    if (k.setlist) {
+      zeile("Setlist", " ");
+      const songs = document.createElement("ol");
+      for (const song of k.setlist.split("\n")) {
+        if (song.trim()) songs.appendChild(neuesElement("li", "", song));
+      }
+      rechts.appendChild(songs);
+    }
+
+
+  const aktionen = neuesElement("div", "aktionen", "");
+  rechts.appendChild(aktionen);
+  knopf(aktionen, "Bearbeiten", "", () => neuesKonzert(k));
+  knopf(aktionen, "Löschen", "", () => {
+    if (confirm("Wirklich löschen?")) {
+      konzerte.splice(konzerte.indexOf(k), 1);
+      localStorage.setItem("konzerte", JSON.stringify(konzerte));
+      blaettern(1);
+    }
+  });
+}
+
+function zusammenfassung() {
+  links.appendChild(neuesElement("h2", "", "Zusammenfassung"));
+  function zaehlung(werte) {
+    const anzahl = {};
+    for (const w of werte.filter(Boolean)) anzahl[w] = (anzahl[w] || 0) + 1;
+    return Object.entries(anzahl).sort((a, b) => b[1] - a[1]);
+  }
+  const zeile = (ziel, text) => ziel.appendChild(neuesElement("p", "", text));
+  zeile(links, "Konzerte: " + konzerte.length);
+  zeile(links, "Verschiedene Künstler: " + zaehlung(konzerte.map((k) => k.band.trim())).length);
+  for (const [jahr, n] of zaehlung(konzerte.map((k) => k.datum.slice(0, 4)))) zeile(links, jahr + ": " + n);
+  rechts.appendChild(neuesElement("h2", "", "Am häufigsten gesehen"));
+  // Pro Künstler: wie oft als Hauptact und wie oft als Support
+  const gesehen = {};
+  function merken(name, art) {
+    const schluessel = name.trim().toLowerCase();
+    if (!schluessel) return;
+    gesehen[schluessel] ??= { name: name.trim(), live: 0, support: 0 };
+    gesehen[schluessel][art]++;
+  }
+  for (const k of konzerte) {
+    merken(k.band, "live");
+    // mehrere Vorbands werden durch Komma getrennt
+    for (const name of (k.support || "").split(",")) merken(name, "support");
+  }
+  const summe = (e) => e.live + e.support;
+  for (const e of Object.values(gesehen).sort((x, y) => summe(y) - summe(x)).slice(0, 10)) {
+    const teile = [];
+    if (e.live) teile.push(e.live + "× Live");
+    if (e.support) teile.push(e.support + "× als Support");
+    zeile(rechts, e.name + ": " + teile.join(", "));
+  }
+}
+
+designAnwenden();
+blaettern(0);
+</script>
+</html>
