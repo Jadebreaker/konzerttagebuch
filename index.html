@@ -7,8 +7,8 @@
 <style>
   :root { --papier:#ffffff; --linie:#cfe3f7; --tinte:#3d3a66; --leder:#c9b8ee; --bg1:#ffe3ec; --bg2:#e3f0ff; --schrift:"Caveat","Segoe Print",cursive; }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px;
-         background:linear-gradient(135deg,var(--bg1),var(--bg2)); color:var(--tinte);
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:16px;
+         background:var(--hintergrund, linear-gradient(135deg,var(--bg1),var(--bg2))); color:var(--tinte);
          font:var(--groesse, 24px) var(--schrift); }
   #buch { width:100%; max-width:960px; display:grid; grid-template-columns:1fr 1fr;
           background:var(--leder); padding:14px; border-radius:14px;
@@ -23,7 +23,7 @@
   input,button,textarea,select { font:inherit; color:inherit; max-width:100%; }
   input,textarea { width:100%; background:transparent; border:none; border-bottom:2px solid var(--linie); }
   input[type=file] { font-size:18px; }
-  button { cursor:pointer; background:transparent; border:2px solid var(--tinte); border-radius:8px; padding:4px 14px; }
+  button { cursor:pointer; background:transparent; border:2px solid var(--akzent, var(--tinte)); border-radius:8px; padding:4px 14px; }
   .menu { display:block; width:100%; margin-bottom:14px; font-size:1em; }
   .menu:nth-of-type(1) { background:#ffd6e4; }
   .menu:nth-of-type(2) { background:#d6ecff; }
@@ -72,7 +72,8 @@
   .seite.mitte { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
   .mitte .menu { max-width:320px; }
   .mitte input { max-width:260px; text-align:center; margin-bottom:12px; }
-  h1, h2 { font-family:var(--titel, var(--schrift)); }
+  h1, h2 { font-family:var(--titel, var(--schrift)); color:var(--ueberschrift, var(--tinte)); }
+  :root { color-scheme:var(--scheme, light); }
   .menu:nth-of-type(n) { background:var(--knopf); }
   .menu:nth-of-type(1) { background:var(--knopf, #ffd6e4); }
   .menu:nth-of-type(2) { background:var(--knopf, #d6ecff); }
@@ -99,7 +100,7 @@
   h2::after { content:""; display:block; width:48px; height:2px; margin:8px auto 0; background:var(--tinte); opacity:.35; }
   button:not(.ecke) { transition:transform .15s, box-shadow .15s; }
   button:not(.ecke):hover { box-shadow:0 4px 12px rgba(0,0,0,.18); translate:0 -1px; }
-  :focus-visible { outline:3px solid var(--leder); outline-offset:2px; }
+  :focus-visible { outline:3px solid var(--akzent, var(--leder)); outline-offset:2px; }
   .menu { border-radius:999px; box-shadow:0 2px 6px rgba(0,0,0,.1); }
   .eingabe { display:grid; gap:10px; font-size:.85em; }
   .eingabe input:not([type=file]), .eingabe textarea, .eingabe select {
@@ -115,12 +116,126 @@
   .upload small { opacity:.7; }
   .frage { display:block; margin:4px 0 -6px; font-weight:600; }
   /* Eigene Schrift für das Eingetragene */
-  .wert { font-family:var(--eintrag, "Caveat", cursive); font-size:1.3em; color:var(--tinte); }
+  .wert { font-family:var(--eintrag, "Caveat", cursive); font-size:1.3em; color:var(--wert, var(--tinte)); }
+  .menu, .upload .wahl { color:var(--knopftext, inherit); }
   .eingabe:not(.festival) .nur-festival, .eingabe.festival .nur-konzert { display:none !important; }
   .tag { display:grid; gap:6px; margin:8px 0 12px; padding-bottom:12px; border-bottom:2px solid var(--linie); }
+  /* Navigation, Startseite, Karten */
+  #navi, #start { width:100%; max-width:960px; }
+  #navi { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:6px 10px; padding:8px 14px; font-size:.8em;
+    background:var(--papier); border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  #navi .logo { font-weight:700; color:var(--ueberschrift, var(--tinte)); }
+  #navi button { border-color:transparent; border-radius:999px; padding:2px 12px; }
+  .primaer { background:var(--knopf, var(--akzent, var(--leder))) !important; color:var(--knopftext, inherit) !important; }
+  .hero { padding:56px 28px; border-radius:16px; text-align:center; overflow:hidden;
+    background-image:var(--herooverlay, linear-gradient(#0000,#0000)), var(--herobild, radial-gradient(circle at 85% 25%, #713c95aa, transparent 38%), linear-gradient(125deg,#241631,#110f1a 70%)); background-size:cover; background-position:center; }
+  .hero h1 { color:#fff; font-size:2.4em; margin:6px 0 8px; line-height:1.1; letter-spacing:-.02em; }
+  .hero em { color:var(--akzent, #c78aff); font-style:normal; }
+  .eyebrow { font-size:.7em; font-weight:700; letter-spacing:.22em; color:#d7adff; }
+  .hero p { color:#e4e4e7; line-height:1.4; white-space:normal; margin:8px 0; }
+  .hero .slogan { font-size:1.4em; color:#fff; }
+  .hero .zeile { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:18px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0; }
+  .stat { background:var(--papier); border:1px solid var(--linie); border-radius:14px; padding:14px 8px; text-align:center; }
+  .stat b { display:block; font-size:1.8em; color:var(--ueberschrift, var(--tinte)); }
+  .karten { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:10px; }
+  .karte { background:var(--papier); border:1px solid var(--linie); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .karte .bild { height:140px; background:linear-gradient(135deg,#3b1d63,#0D0D14); overflow:hidden; display:grid; place-items:center; font-size:2em; }
+  .karte .bild img { width:100%; height:100%; object-fit:cover; display:block; border:0; box-shadow:none; transform:none; margin:0; max-width:none; }
+  .karte .text { padding:10px 12px; line-height:1.3; flex:1; }
+  .karte .text b { color:var(--ueberschrift, var(--tinte)); font-size:1.1em; }
+  .karte button { margin:0 12px 12px; }
+  .karte.ticket { border-style:dashed;
+    -webkit-mask:radial-gradient(circle 9px at 0 62%, #0000 97%, #000) left/51% 100% no-repeat, radial-gradient(circle 9px at 100% 62%, #0000 97%, #000) right/51% 100% no-repeat;
+            mask:radial-gradient(circle 9px at 0 62%, #0000 97%, #000) left/51% 100% no-repeat, radial-gradient(circle 9px at 100% 62%, #0000 97%, #000) right/51% 100% no-repeat; }
+  .karte .nr { font-size:.65em; letter-spacing:2px; opacity:.6; border-top:2px dotted var(--linie); margin-top:8px; padding-top:6px; }
+  .fuss { text-align:center; margin-top:18px; opacity:.7; font-size:.85em; }
+  #buch.ohne-rahmen { padding:0; background:transparent; box-shadow:none; }
+  #buch.ohne-rahmen::before, #buch.ohne-rahmen .seite::before, #buch.ohne-rahmen .seite::after { display:none; }
+  #buch.ohne-rahmen .seite { box-shadow:0 6px 20px rgba(0,0,0,.3); }
+  #buch.ohne-rahmen .ecke { width:auto; height:auto; bottom:16px; padding:2px 14px; border-radius:999px;
+    background:var(--knopf, var(--akzent, var(--leder))); color:var(--knopftext, inherit); }
+  #buch.ohne-rahmen #vor { right:16px; } #buch.ohne-rahmen #zurueck { left:16px; }
+  #buch.ohne-rahmen #vor::after { content:"Weiter →"; } #buch.ohne-rahmen #zurueck::after { content:"← Zurück"; }
+  html.licht body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(circle at 50% 0, rgba(168,85,247,.22), transparent 60%); }
+  .anim .karte, .anim .stat { transition:transform .25s, box-shadow .25s; }
+  .anim .karte:hover, .anim .stat:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(168,85,247,.35); }
+  .anim .karte .bild img { transition:transform .4s; }
+  .anim .karte:hover .bild img { transform:scale(1.08); }
+  .anim #navi button:hover, .anim .primaer:hover { box-shadow:0 0 14px var(--akzent, var(--leder)); }
+  @media (max-width:700px) { .stats { grid-template-columns:repeat(2,1fr); } .karten { grid-template-columns:1fr; } }
+  /* Einstellungen als normale Seite */
+  #buch.flach { padding:12px 20px; background:var(--papier); border:1px solid var(--linie); border-radius:16px; box-shadow:none; gap:0; grid-template-columns:1fr; max-width:640px; perspective:none; }
+  #buch.flach::before, #buch.flach .seite::before, #buch.flach .seite::after { display:none; }
+  #buch.flach .seite { min-height:0; border-radius:0; border:0; background:transparent; box-shadow:none; padding:16px 0; }
+  #buch.flach .seite h2 { text-align:left; }
+  #buch.flach .seite h2::after { margin-left:0; }
+  #navi.fix { position:sticky; top:8px; z-index:20; }
+  #navi .menue { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+  #navi .rechtsbox { display:flex; align-items:center; gap:6px; }
+  #navi .burger { display:none; }
+  .hero button:not(.primaer) { color:#fff; border-color:#fff; }
+  .kategorie { font-size:.7em; letter-spacing:2px; opacity:.8; display:block; }
+  .sterne { color:#f5c542; letter-spacing:2px; display:block; }
+  .jahrkopf { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:22px; }
+  .jahrkopf select { width:auto; }
+  .stats.jahr { grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); }
+  .wand { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+  .wandbild { padding:0; border:0; aspect-ratio:1; overflow:hidden; border-radius:10px; background:var(--papier); }
+  .wandbild img { width:100%; height:100%; object-fit:cover; display:block; }
+  .zeit { border-left:2px solid var(--akzent, var(--leder)); margin:10px 0 0 8px; padding-left:16px; }
+  .zeit h3 { margin:14px 0 4px; color:var(--ueberschrift, var(--tinte)); }
+  .zeit button { display:block; border:0; padding:2px 0; text-align:left; }
+  @media (max-width:700px) {
+    #navi { grid-template-columns:1fr auto; border-radius:18px; }
+    #navi .burger { display:inline-block; }
+    #navi .menue { display:none; grid-column:1 / -1; order:3; flex-direction:column; }
+    #navi .menue.offen { display:flex; }
+    #navi .rechtsbox .primaer { display:none; }
+    .wand { grid-template-columns:repeat(2,1fr); }
+  }
+  /* Karten und Seiten im neuen Stil */
+  #navi.fix { backdrop-filter:blur(14px); }
+  #navi button.aktiv { background:rgba(168,85,247,.25); color:var(--ueberschrift, var(--tinte)); }
+  .bildrahmen { position:relative; }
+  .badge { position:absolute; top:10px; left:10px; background:rgba(16,12,25,.85); color:#fff; border:1px solid #ffffff40;
+    border-radius:99px; padding:3px 10px; font-size:.65em; letter-spacing:.12em; font-weight:700; }
+  .kartenfuss { display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--linie); margin:0 12px; padding:10px 0; }
+  .karte .kartenfuss button { margin:0; border:0; padding:0; font-weight:600; color:var(--akzent, var(--tinte)); }
+  .kartenfuss .nr { border:0; margin:0; padding:0; }
+  .filter { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+  .filter input { flex:1; min-width:160px; border:1px solid var(--linie); border-radius:10px; padding:8px 12px; background:var(--papier); }
+  .filter select { border:1px solid var(--linie); border-radius:10px; padding:8px 12px; background:var(--papier); }
+  .leer { border:1px dashed var(--linie); border-radius:14px; padding:28px; opacity:.8; }
+  .ueber { background:var(--papier); border:1px solid var(--linie); border-radius:16px; padding:24px; margin-top:12px; }
+  .ueber p { white-space:pre-line; line-height:1.5; }
+  .ueber textarea { width:100%; min-height:140px; }
+  .fuss { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border-top:1px solid var(--linie); padding-top:16px; }
+  /* Kopfzeile und Hero im Stil der Vorlage */
+  #navi, .hero { font-family:system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #navi { width:calc(100% + 32px); max-width:none; margin:-16px -16px 0; border-radius:0; box-shadow:none;
+    border-bottom:1px solid var(--linie); min-height:76px; font-size:1rem; padding:0 max(22px, calc(50% - 570px));
+    background:color-mix(in srgb, var(--papier) 93%, transparent); }
+  #navi .logo { font-weight:850; letter-spacing:.09em; white-space:nowrap; }
+  #navi .logo .akzent { color:var(--akzent, #b56cff); }
+  #navi .menue button { border-radius:11px; padding:10px 13px; }
+  #start { max-width:1160px; }
+  .hero { position:relative; display:flex; align-items:center; min-height:335px; text-align:left; border:1px solid #5b3d78;
+    border-radius:24px; padding:52px 7%; }
+  .hero::after { content:"♫"; position:absolute; right:7%; top:3%; font-size:240px; line-height:1; color:#b56cff15; pointer-events:none; }
+  .hero > * { position:relative; z-index:1; }
+  .hero > .inhalt { max-width:800px; }
+  .hero h1 { font-size:clamp(2.1rem, 5vw, 4.1rem); font-weight:850; letter-spacing:-.035em; line-height:1.1; margin:12px 0; }
+  .hero p { max-width:630px; color:#d7cfe0; font-size:1.05rem; }
+  .hero .zeile { justify-content:flex-start; margin-top:24px; }
+  .hero button { border-radius:11px; padding:12px 18px; font-weight:700; background:#241a32; color:#fff; border:1px solid #73538e; }
+  .hero button.primaer { background:var(--akzent, #b56cff) !important; color:#160b20 !important; border-color:var(--akzent, #b56cff); }
   [hidden] { display:none !important; }
 </style>
 
+<nav id="navi" hidden></nav>
+<div id="start" hidden></div>
 <div id="buch">
   <div class="seite" id="links"></div>
   <div class="seite" id="rechts"></div>
@@ -160,6 +275,11 @@ let bearbeitet = null;   // Konzert, das gerade geändert wird
 let seite = 0;   // 0 = Startseite, 1 = Index, dann die Konzerte, zuletzt Zusammenfassung
 
 const buch = document.getElementById("buch");
+const navi = document.getElementById("navi");
+const startFlaeche = document.getElementById("start");
+let indexFilter = "alle";
+let ansicht = "";   // welche Seite gerade offen ist
+let heroBild = "";
 const links = document.getElementById("links");
 const rechts = document.getElementById("rechts");
 const formular = document.getElementById("formular").firstElementChild;
@@ -293,10 +413,10 @@ function zaehlen(k) {
   return gleiche.indexOf(k) + 1;
 }
 
-async function verkleinern(datei, format = "image/jpeg") {
+async function verkleinern(datei, format = "image/jpeg", breite = 1000) {
   const bild = await createImageBitmap(datei);
   const flaeche = document.createElement("canvas");
-  flaeche.width = Math.min(bild.width, 1000);
+  flaeche.width = Math.min(bild.width, breite);
   flaeche.height = bild.height * flaeche.width / bild.width;
   flaeche.getContext("2d").drawImage(bild, 0, 0, flaeche.width, flaeche.height);
   return flaeche.toDataURL(format, 0.7);
@@ -325,6 +445,11 @@ function knopf(ziel, text, klasse, aktion) {
 }
 
 function leeren() {
+  ansicht = "";
+  naviBauen();
+  buch.classList.remove("flach");
+  startFlaeche.hidden = true;
+  buch.hidden = false;
   adressen.forEach((a) => URL.revokeObjectURL(a));
   adressen = [];
   rechts.classList.remove("spalte");
@@ -361,14 +486,27 @@ function blaettern(ziel) {
     vor.id = "vor";
     vor.setAttribute("aria-label", "Weiterblättern");
   }
+  ansicht = seite === 0 && design.modernStart ? "start" : "buch";
+  naviBauen();
   umschlagen(richtung);
 }
 
 // Eigene Farben, Schrift und Deko
-const standard = { leder:"#c9b8ee", bg1:"#ffe3ec", bg2:"#e3f0ff", papier:"#ffffff", tinte:"#3d3a66",
-                   schrift:'"Caveat","Segoe Print",cursive', deko:true, linie:"#cfe3f7", knopf:"", titel:"", sticker:"🎤 🎸", groesse:"24px", eintrag:'"Caveat",cursive', eckeL:"🎵 ✨", eckeR:"🎸 💜" };
+const hell = { leder:"#c9b8ee", bg1:"#ffe3ec", bg2:"#e3f0ff", papier:"#ffffff", tinte:"#3d3a66",
+                   schrift:'"Caveat","Segoe Print",cursive', deko:true, linie:"#cfe3f7", knopf:"", titel:"", sticker:"🎤 🎸", groesse:"24px", eintrag:'"Caveat",cursive', eckeL:"🎵 ✨", eckeR:"🎸 💜",
+  ueberschrift:"", akzent:"", knopftext:"", wert:"", scheme:"", bgArt:"verlauf",
+  navi:false, modernStart:false, hero:false, stats:false, letzte:false, footerAn:false, ticketOptik:false,
+  logo:"", seitenModus:false, rahmenAus:false, animationen:false, licht:false, navFix:false, kartenInfo:false, jahr:false, wand:false, zeitleiste:false, slogan:"Every Concert Has a Story." };
+// Dunkles Standard-Design "Konzertnacht"
+const dunkel = { ...hell, leder:"#303044", bg1:"#0D0D14", bg2:"#0D0D14", papier:"#1B1B29", tinte:"#A1A1AA",
+  linie:"#303044", ueberschrift:"#FFFFFF", akzent:"#A855F7", knopf:"#A855F7", knopftext:"#FFFFFF",
+  wert:"#FFFFFF", scheme:"dark",
+  navi:true, modernStart:true, hero:true, stats:true, letzte:true, footerAn:true, ticketOptik:true,
+  seitenModus:true, rahmenAus:true, animationen:true, licht:true, navFix:true, kartenInfo:true, jahr:true, wand:true, zeitleiste:true };
+const standard = dunkel;
 
 const themen = {
+  "Konzertnacht": dunkel,
   "Pastell": {},
   "Elegant": { leder:"#1f2a3d", bg1:"#eceae6", bg2:"#cfccc5", papier:"#fdfcf9", tinte:"#1f2a3d", linie:"#e6e2d8",
                knopf:"#f3efe6", schrift:'"Inter",sans-serif', titel:'"Cormorant Garamond",serif', groesse:"17px",
@@ -382,10 +520,43 @@ const themen = {
   "Rap":   { leder:"#d4a62a", bg1:"#111111", bg2:"#3b3b3b", papier:"#f2f2f2", tinte:"#111111", linie:"#d5d5d5",
              knopf:"#ffd23f", titel:'"Bangers",fantasy', sticker:"🎤 🔥" }
 };
-let design = { ...standard, ...JSON.parse(localStorage.getItem("design") || "{}") };
+const gespeichert = JSON.parse(localStorage.getItem("design") || "{}");
+// Ältere Designs (ohne Version 2) werden einmalig durch das neue dunkle Design ersetzt
+let design = gespeichert.version === 2 ? { ...standard, ...gespeichert } : { ...standard };
+
+// Hintergrund: Verlauf, einfarbig, Punkte oder eigenes Bild
+let hintergrundBild = "";
+
+function hintergrundSetzen() {
+  const wurzel = document.documentElement.style;
+  const art = design.bgArt;
+  let wert = "";   // leer = Verlauf aus den beiden Farben
+  if (art === "einfarbig") wert = design.bg1;
+  if (art === "punkte") wert = "radial-gradient(rgba(128,128,128,.28) 1.5px, transparent 1.5px) 0 0/22px 22px, linear-gradient(135deg," + design.bg1 + "," + design.bg2 + ")";
+  if (art === "bild" && hintergrundBild) wert = 'url("' + hintergrundBild + '") center/cover no-repeat fixed, ' + design.bg1;
+  wurzel.setProperty("--hintergrund", wert);
+}
+
+async function hintergrundLaden() {
+  try {
+    hintergrundBild = (await medium("get", "hintergrund")) || "";
+    heroBild = (await medium("get", "hero")) || "";
+  } catch (fehler) {
+    hintergrundBild = "";
+  }
+  designAnwenden();
+  if (seite === 0 && design.modernStart && heroBild) blaettern(0);
+}
 
 function designAnwenden() {
-  for (const name of ["leder","bg1","bg2","papier","tinte","schrift","linie","knopf","titel","groesse","eintrag"]) {
+  hintergrundSetzen();
+  buch.classList.toggle("ohne-rahmen", !!design.rahmenAus);
+  document.documentElement.classList.toggle("anim", !!design.animationen);
+  document.documentElement.classList.toggle("licht", !!design.licht);
+  document.documentElement.style.setProperty("--herooverlay", heroBild ? "linear-gradient(rgba(13,13,20,.55), rgba(13,13,20,.9))" : "");
+  document.documentElement.style.setProperty("--herobild", heroBild ? 'url("' + heroBild + '")' : "");
+  naviBauen();
+  for (const name of ["leder","bg1","bg2","papier","tinte","schrift","linie","knopf","titel","groesse","eintrag","ueberschrift","akzent","knopftext","wert","scheme"]) {
     // leere Werte werden entfernt, dann gilt der Standard
     document.documentElement.style.setProperty("--" + name, design[name]);
   }
@@ -394,6 +565,7 @@ function designAnwenden() {
     document.documentElement.style.setProperty("--" + name, JSON.stringify(design[name]));
   }
   buch.classList.toggle("ohne-deko", !design.deko);
+  design.version = 2;
   localStorage.setItem("design", JSON.stringify(design));
 }
 
@@ -429,7 +601,7 @@ function emojiUndThemen() {
     const reihe = neuesElement("div", "themen", "");
     rechts.appendChild(reihe);
     knopf(reihe, name, "", () => {
-      design = { ...standard, ...eigene[name] };
+      design = { ...hell, ...eigene[name] };
       designAnwenden();
       einstellungen();
     });
@@ -500,12 +672,13 @@ function schriftHinzufuegen() {
 
 function einstellungen() {
   leeren();
+  buch.classList.add("flach");   // normale Seite statt Buch
   links.appendChild(neuesElement("h2", "", "Einstellungen"));
   const reihe = neuesElement("div", "themen", "");
   links.appendChild(reihe);
   for (const [name, werte] of Object.entries(themen)) {
     knopf(reihe, name, "", () => {
-      design = { ...standard, ...werte };
+      design = { ...hell, ...werte };
       designAnwenden();
       einstellungen();
     });
@@ -515,14 +688,81 @@ function einstellungen() {
     label.appendChild(feld);
     links.appendChild(label);
   }
-  for (const [name, text] of [["leder","Einband"],["bg1","Hintergrund oben"],["bg2","Hintergrund unten"],["papier","Papier"],["tinte","Schriftfarbe"]]) {
+  for (const [name, text] of [["leder","Einband"],["bg1","Hintergrund oben"],["bg2","Hintergrund unten"],["papier","Seiten"],["ueberschrift","Überschriften"],["tinte","Beschreibungstext"],["wert","Eingetragenes"],["akzent","Akzent"],["knopf","Knöpfe"]]) {
     const feld = document.createElement("input");
     feld.type = "color";
     feld.style.width = "64px";
-    feld.value = design[name];
+    feld.value = design[name] || design.tinte;
     feld.oninput = () => { design[name] = feld.value; designAnwenden(); };
     zeile(text, feld);
   }
+  const art = document.createElement("select");
+  for (const [text, wert] of [["Verlauf", "verlauf"], ["Einfarbig", "einfarbig"], ["Punkte", "punkte"], ["Eigenes Bild", "bild"]]) {
+    art.add(new Option(text, wert));
+  }
+  art.value = design.bgArt || "verlauf";
+  art.onchange = () => { design.bgArt = art.value; designAnwenden(); einstellungen(); };
+  zeile("Hintergrund", art);
+  if (design.bgArt === "bild") {
+    const bildLabel = neuesElement("label", "upload", "");
+    const bildFeld = document.createElement("input");
+    bildFeld.type = "file";
+    bildFeld.accept = "image/*";
+    const info = neuesElement("small", "", hintergrundBild ? "Bild gespeichert" : "Noch kein Bild");
+    bildFeld.onchange = async () => {
+      if (!bildFeld.files[0]) return;
+      try {
+        hintergrundBild = await verkleinern(bildFeld.files[0], "image/jpeg", 1920);
+        await medium("put", hintergrundBild, "hintergrund");
+        designAnwenden();
+        info.textContent = "Bild gespeichert";
+      } catch (fehler) {
+        alert("Das Bild konnte nicht gespeichert werden.");
+      }
+    };
+    bildLabel.append(bildFeld, neuesElement("span", "wahl", "📎 Bild wählen"), info);
+    links.appendChild(bildLabel);
+    if (hintergrundBild) {
+      knopf(links, "Bild entfernen", "", async () => {
+        await medium("delete", "hintergrund");
+        hintergrundBild = "";
+        designAnwenden();
+        einstellungen();
+      });
+    }
+  }
+  const schalter = [["navi","Navigationsleiste oben"],["modernStart","Moderne Startseite"],["hero","Hero-Bereich"],
+    ["stats","Statistik-Karten"],["letzte","Letzte Konzertbesuche"],["ticketOptik","Ticket-Optik der Karten"],
+    ["kartenInfo","Kategorie und Sterne auf Karten"],["jahr","Mein Konzertjahr"],["wand","Erinnerungswand"],["zeitleiste","Konzert-Timeline"],["navFix","Navigation beim Scrollen fixieren"],["seitenModus","Eigene Seiten (Konzerte, Festivals, Galerie, Statistiken, Über mich)"],["footerAn","Fußzeile"],["rahmenAus","Buchrahmen ausblenden"],["animationen","Animationen"],["licht","Violetter Lichtschein"]];
+  for (const [name, text] of schalter) {
+    const haken = document.createElement("input");
+    haken.type = "checkbox";
+    haken.style.width = "28px";
+    haken.checked = !!design[name];
+    haken.onchange = () => { design[name] = haken.checked; designAnwenden(); };
+    zeile(text, haken);
+  }
+  const slogan = neuesElement("input", "", "");
+  slogan.value = design.slogan || "";
+  slogan.oninput = () => { design.slogan = slogan.value; designAnwenden(); };
+  zeile("Slogan", slogan);
+  const logoFeld = neuesElement("input", "", "");
+  logoFeld.placeholder = "z. B. JADE|BREAKER";
+  logoFeld.value = design.logo || "";
+  logoFeld.oninput = () => { design.logo = logoFeld.value.toUpperCase(); designAnwenden(); };
+  zeile("Logo (| färbt den Rest)", logoFeld);
+  const heroLabel = neuesElement("label", "upload", "");
+  const heroFeld = document.createElement("input");
+  heroFeld.type = "file";
+  heroFeld.accept = "image/*";
+  heroFeld.onchange = async () => {
+    if (!heroFeld.files[0]) return;
+    heroBild = await verkleinern(heroFeld.files[0], "image/jpeg", 1600);
+    await medium("put", heroBild, "hero");
+    designAnwenden();
+  };
+  heroLabel.append(neuesElement("b", "", "Hero-Foto"), heroFeld, neuesElement("span", "wahl", "📎 Foto wählen"));
+  links.appendChild(heroLabel);
   const liste = [["Handschrift", standard.schrift], ["Schlicht", "system-ui, sans-serif"], ["Klassisch", "Georgia, serif"],
     ...["Caveat","Inter","Cormorant Garamond","Permanent Marker","Metal Mania","Pacifico","Bangers", ...schriften.map((f) => f.name)].map((n) => [n, `"${n}",cursive`])];
   for (const [name, text, erste] of [["schrift","Schrift Text"],["titel","Schrift Titel","wie Text"],["eintrag","Schrift Einträge"]]) {
@@ -597,7 +837,336 @@ function album(k) {
   umschlagen("vorwaerts");
 }
 
+function naviBauen() {
+  navi.textContent = "";
+  navi.hidden = !design.navi;
+  navi.classList.toggle("fix", !!design.navFix);
+  const logo = neuesElement("span", "logo", "🎸 ");
+  const [vorn, farbig] = (design.logo || (besitzer || "KONZERTTAGEBUCH").toUpperCase()).split("|");
+  logo.append(vorn);
+  if (farbig !== undefined) logo.appendChild(neuesElement("span", "akzent", farbig));
+  navi.appendChild(logo);
+  const menue = neuesElement("div", "menue", "");
+  navi.appendChild(menue);
+  const wahl = (text, name, aktion) => {
+    const k = knopf(menue, text, name === ansicht ? "aktiv" : "", () => { menue.classList.remove("offen"); aktion(); });
+    if (name === ansicht) k.setAttribute("aria-current", "page");
+  };
+  wahl("Startseite", "start", () => blaettern(0));
+  if (design.seitenModus) {
+    wahl("Konzerte", "konzerte", () => seiteOeffnen("konzerte"));
+    wahl("Festivals", "festivals", () => seiteOeffnen("festivals"));
+    wahl("Galerie", "galerie", () => seiteOeffnen("galerie"));
+    wahl("Statistiken", "statistiken", () => seiteOeffnen("statistiken"));
+    wahl("Über mich", "ueber", () => seiteOeffnen("ueber"));
+  } else {
+    wahl("Konzerte", "", () => { indexFilter = "konzert"; blaettern(1); });
+    wahl("Festivals", "", () => { indexFilter = "festival"; blaettern(1); });
+    wahl("Alben", "", () => alben());
+    wahl("Statistiken", "", () => blaettern(konzerte.length + 2));
+  }
+  const rechtsBox = neuesElement("div", "rechtsbox", "");
+  navi.appendChild(rechtsBox);
+  knopf(rechtsBox, "➕ Konzert hinzufügen", "primaer", () => neuesKonzert());
+  knopf(rechtsBox, "⚙️", "", () => einstellungen()).setAttribute("aria-label", "Einstellungen");
+  knopf(rechtsBox, "☰", "burger", () => menue.classList.toggle("offen")).setAttribute("aria-label", "Menü");
+}
+
+function zaehlerAnimieren(element, ziel) {
+  if (!design.animationen || matchMedia("(prefers-reduced-motion: reduce)").matches) { element.textContent = ziel; return; }
+  const start = performance.now();
+  (function schritt(jetzt) {
+    const t = Math.min((jetzt - start) / 800, 1);
+    element.textContent = Math.round(ziel * t);
+    if (t < 1) requestAnimationFrame(schritt);
+  })(start);
+}
+
+let jahrWahl = "";
+
+function coverSetzen(bild, k) {
+  const zeigen = (url) => {
+    bild.textContent = "";
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = k.band;
+    bild.appendChild(img);
+  };
+  const quelle = k.foto || (k.merch || [])[0];
+  if (quelle) return zeigen(quelle);
+  bild.textContent = k.art === "festival" ? "🎪" : "🎤";
+  const foto = (k.medien || []).find((m) => !m.video);
+  if (foto) medium("get", foto.id).then((datei) => {
+    if (!datei || !bild.isConnected) return;
+    const adresse = URL.createObjectURL(datei);
+    adressen.push(adresse);
+    zeigen(adresse);
+  });
+}
+
+function jahrBereich() {
+  const jahre = [...new Set(konzerte.map((k) => (k.datum || "").slice(0, 4)).filter(Boolean))].sort().reverse();
+  if (!jahre.length) return;
+  if (!jahre.includes(jahrWahl)) jahrWahl = jahre[0];
+  const kopf = neuesElement("div", "jahrkopf", "");
+  kopf.appendChild(neuesElement("h2", "", "🎤 Mein Konzertjahr"));
+  const auswahl = document.createElement("select");
+  for (const j of jahre) auswahl.add(new Option(j, j));
+  auswahl.value = jahrWahl;
+  kopf.appendChild(auswahl);
+  const reihe = neuesElement("div", "stats jahr", "");
+  startFlaeche.append(kopf, reihe);
+  function fuellen() {
+    reihe.textContent = "";
+    const liste = konzerte.filter((k) => (k.datum || "").startsWith(jahrWahl));
+    const festivals = liste.filter((k) => k.art === "festival").length;
+    const lieblings = [...liste].sort((a, b) => (b.sterne || 0) - (a.sterne || 0))[0];
+    const werte = [
+      [liste.length - festivals, "🎸 Konzerte besucht"], [festivals, "🎪 Festivals erlebt"],
+      [new Set(liste.flatMap(bandsVon).map((n) => n.toLowerCase())).size, "🎤 Künstler live gesehen"],
+      [new Set(liste.map((k) => (k.stadt || "").trim().toLowerCase()).filter(Boolean)).size, "📍 Städte bereist"],
+      [lieblings && lieblings.sterne ? lieblings.band : "–", "⭐ Highlight des Jahres"]];
+    for (const [wert, text] of werte) {
+      const karte = neuesElement("div", "stat", "");
+      const zahl = neuesElement("b", "", String(wert));
+      if (typeof wert === "string") zahl.style.fontSize = "1.1em";
+      karte.append(zahl, neuesElement("span", "", text));
+      reihe.appendChild(karte);
+    }
+  }
+  auswahl.onchange = () => { jahrWahl = auswahl.value; fuellen(); };
+  fuellen();
+}
+
+function wandBereich() {
+  const kandidaten = [];
+  for (const k of [...konzerte].sort((a, b) => b.datum.localeCompare(a.datum))) {
+    for (const url of [k.foto, ...(k.merch || [])].filter(Boolean).slice(0, 2)) kandidaten.push({ k, url });
+    for (const m of (k.medien || []).filter((x) => !x.video).slice(0, 2)) kandidaten.push({ k, id: m.id });
+  }
+  if (!kandidaten.length) return;
+  startFlaeche.appendChild(neuesElement("h2", "", "📷 Meine schönsten Konzertmomente"));
+  const raster = neuesElement("div", "wand", "");
+  for (const { k, url, id } of kandidaten.slice(0, 8)) {
+    const kachel = neuesElement("button", "wandbild", "");
+    const img = document.createElement("img");
+    img.alt = k.band;
+    if (url) img.src = url;
+    else medium("get", id).then((datei) => { if (datei) { const a = URL.createObjectURL(datei); adressen.push(a); img.src = a; } });
+    kachel.appendChild(img);
+    kachel.onclick = () => blaettern(konzerte.indexOf(k) + 2);
+    raster.appendChild(kachel);
+  }
+  startFlaeche.appendChild(raster);
+}
+
+function zeitleiste() {
+  if (!konzerte.length) return;
+  startFlaeche.appendChild(neuesElement("h2", "", "🗓️ Meine Konzert-Timeline"));
+  const zeit = neuesElement("div", "zeit", "");
+  let jahr = "";
+  for (const k of [...konzerte].sort((a, b) => a.datum.localeCompare(b.datum))) {
+    if (k.datum.slice(0, 4) !== jahr) {
+      jahr = k.datum.slice(0, 4);
+      zeit.appendChild(neuesElement("h3", "", jahr));
+    }
+    const text = k.datum.slice(8, 10) + "." + k.datum.slice(5, 7) + ". " + [k.band, k.stadt].filter(Boolean).join(", ");
+    knopf(zeit, text, "", () => blaettern(konzerte.indexOf(k) + 2));
+  }
+  startFlaeche.appendChild(zeit);
+}
+
+function statsReihe() {
+  const festivals = konzerte.filter((k) => k.art === "festival").length;
+  const kuenstler = new Set(konzerte.flatMap(bandsVon).map((n) => n.toLowerCase())).size;
+  const staedte = new Set(konzerte.map((k) => (k.stadt || "").trim().toLowerCase()).filter(Boolean)).size;
+  const reihe = neuesElement("div", "stats", "");
+  for (const [icon, name, zahl] of [["🎸","Konzerte",konzerte.length - festivals],["🎪","Festivals",festivals],["🎤","Künstler",kuenstler],["📍","Städte",staedte]]) {
+    const karte = neuesElement("div", "stat", "");
+    const wert = neuesElement("b", "", "0");
+    karte.append(wert, neuesElement("span", "", icon + " " + name));
+    reihe.appendChild(karte);
+    zaehlerAnimieren(wert, zahl);
+  }
+  startFlaeche.appendChild(reihe);
+}
+
+function karteFuer(k) {
+  const karte = neuesElement("div", "karte" + (design.ticketOptik ? " ticket" : ""), "");
+  const rahmen = neuesElement("div", "bildrahmen", "");
+  const bild = neuesElement("div", "bild", "");
+  coverSetzen(bild, k);
+  rahmen.appendChild(bild);
+  if (design.kartenInfo) rahmen.appendChild(neuesElement("span", "badge", k.art === "festival" ? "FESTIVAL" : "KONZERT"));
+  const text = neuesElement("div", "text", "");
+  text.appendChild(neuesElement("b", "", k.band || "Ohne Namen"));
+  if (design.kartenInfo && k.sterne) text.appendChild(neuesElement("span", "sterne", "★".repeat(k.sterne)));
+  const zeichen = design.kartenInfo ? ["📅 ", "📍 "] : ["", ""];
+  const ort = [k.ort, k.stadt].filter(Boolean).join(" · ");
+  if (k.datum) text.appendChild(neuesElement("div", "", zeichen[0] + datumText(k.datum)));
+  if (ort) text.appendChild(neuesElement("div", "", zeichen[1] + ort));
+  const unten = neuesElement("div", "kartenfuss", "");
+  unten.appendChild(neuesElement("span", "nr", design.ticketOptik ? "NO. " + String(konzerte.indexOf(k) + 1).padStart(4, "0") : ""));
+  knopf(unten, "Erinnerung ansehen ↗", "", () => blaettern(konzerte.indexOf(k) + 2));
+  karte.append(rahmen, text, unten);
+  return karte;
+}
+
+function fussBauen() {
+  const erstes = konzerte.map((k) => k.datum).filter(Boolean).sort()[0];
+  const fuss = neuesElement("div", "fuss", "");
+  fuss.append(neuesElement("span", "", "© " + (besitzer || "Konzerttagebuch") + " · Collecting memories" + (erstes ? " since " + erstes.slice(0, 4) : "")),
+              neuesElement("span", "", "Made for live music ♡"));
+  startFlaeche.appendChild(fuss);
+}
+
+function seiteKopf(titel) {
+  startFlaeche.appendChild(neuesElement("div", "eyebrow", (besitzer || "Mein").toUpperCase() + " · ARCHIV"));
+  startFlaeche.appendChild(neuesElement("h2", "", titel));
+}
+
+function listenSeite(art) {
+  seiteKopf(art === "festival" ? "Festivals" : "Alle Konzerte");
+  const liste = konzerte.filter((k) => (k.art === "festival") === (art === "festival"));
+  const filter = neuesElement("div", "filter", "");
+  const suche = document.createElement("input");
+  suche.type = "search";
+  suche.placeholder = "Künstler oder Stadt suchen";
+  const jahr = document.createElement("select");
+  jahr.add(new Option("Alle Jahre", ""));
+  for (const j of [...new Set(liste.map((k) => (k.datum || "").slice(0, 4)).filter(Boolean))].sort().reverse()) jahr.add(new Option(j, j));
+  filter.append(suche, jahr);
+  const raster = neuesElement("div", "karten", "");
+  startFlaeche.append(filter, raster);
+  const zeigen = () => {
+    raster.textContent = "";
+    const q = suche.value.trim().toLowerCase();
+    const treffer = liste.filter((k) => (k.band + " " + (k.stadt || "")).toLowerCase().includes(q) && (!jahr.value || (k.datum || "").startsWith(jahr.value)))
+      .sort((a, b) => b.datum.localeCompare(a.datum));
+    if (!treffer.length) raster.appendChild(neuesElement("p", "leer", liste.length ? "Keine passenden Einträge gefunden." : "Noch nichts eingetragen. Mit ➕ Konzert hinzufügen geht es los."));
+    for (const k of treffer) raster.appendChild(karteFuer(k));
+  };
+  suche.oninput = zeigen;
+  jahr.onchange = zeigen;
+  zeigen();
+}
+
+function galerieSeite() {
+  seiteKopf("Fotogalerie");
+  const kandidaten = [];
+  for (const k of [...konzerte].sort((a, b) => b.datum.localeCompare(a.datum))) {
+    for (const url of [k.foto, ...(k.merch || [])].filter(Boolean)) kandidaten.push({ k, url });
+    for (const m of (k.medien || []).filter((x) => !x.video)) kandidaten.push({ k, id: m.id });
+  }
+  if (!kandidaten.length) startFlaeche.appendChild(neuesElement("p", "leer", "Noch keine Bilder. Lade beim Eintragen Konzertkarten, Merch oder Fotos hoch."));
+  const raster = neuesElement("div", "wand", "");
+  for (const { k, url, id } of kandidaten) {
+    const kachel = neuesElement("button", "wandbild", "");
+    const img = document.createElement("img");
+    img.alt = k.band;
+    if (url) img.src = url;
+    else medium("get", id).then((datei) => { if (datei) { const a = URL.createObjectURL(datei); adressen.push(a); img.src = a; } });
+    kachel.appendChild(img);
+    kachel.onclick = () => blaettern(konzerte.indexOf(k) + 2);
+    raster.appendChild(kachel);
+  }
+  startFlaeche.appendChild(raster);
+  knopf(startFlaeche, "📖 Nach Konzert sortiert (Alben)", "", () => alben());
+}
+
+function ueberSeite() {
+  startFlaeche.appendChild(neuesElement("div", "eyebrow", "BEHIND THE MUSIC"));
+  startFlaeche.appendChild(neuesElement("h2", "", "Hey, ich bin " + (besitzer || "ein Konzertfan") + "! 🎸"));
+  const kasten = neuesElement("div", "ueber", "");
+  startFlaeche.appendChild(kasten);
+  const standardText = "Willkommen in meinem persönlichen Konzertarchiv. Hier dokumentiere ich Konzerte und Festivals, die mir in Erinnerung geblieben sind.";
+  const anzeigen = () => {
+    kasten.textContent = "";
+    kasten.appendChild(neuesElement("p", "", localStorage.getItem("ueberMich") || standardText));
+    knopf(kasten, "Text bearbeiten", "", () => {
+      kasten.textContent = "";
+      const feld = document.createElement("textarea");
+      feld.value = localStorage.getItem("ueberMich") || standardText;
+      kasten.appendChild(feld);
+      knopf(kasten, "Speichern", "primaer", () => { localStorage.setItem("ueberMich", feld.value); anzeigen(); });
+    });
+  };
+  anzeigen();
+}
+
+function seiteOeffnen(name) {
+  leeren();
+  seite = -1;
+  ansicht = name;
+  buch.hidden = true;
+  startFlaeche.hidden = false;
+  startFlaeche.textContent = "";
+  if (name === "konzerte") listenSeite("konzert");
+  if (name === "festivals") listenSeite("festival");
+  if (name === "galerie") galerieSeite();
+  if (name === "ueber") ueberSeite();
+  if (name === "statistiken") {
+    seiteKopf("Konzertstatistiken");
+    statsReihe();
+    jahrBereich();
+    zeitleiste();
+    knopf(startFlaeche, "📖 Zusammenfassung im Buch", "", () => blaettern(konzerte.length + 2));
+  }
+  if (design.footerAn) fussBauen();
+  naviBauen();
+  window.scrollTo(0, 0);
+}
+
+function moderneStart() {
+  buch.hidden = true;
+  startFlaeche.hidden = false;
+  startFlaeche.textContent = "";
+  const erstes = konzerte.map((k) => k.datum).filter(Boolean).sort()[0];
+  if (design.hero) {
+    const aussen = neuesElement("section", "hero", "");
+    const hero = neuesElement("div", "inhalt", "");
+    aussen.appendChild(hero);
+    const woerter = (design.slogan || "").trim().split(" ");
+    const letztes = woerter.pop();
+    const haelfte = Math.floor((woerter.length + 1) / 2);
+    const titel = neuesElement("h1", "", woerter.slice(0, haelfte).join(" "));
+    if (woerter.length > 1) titel.appendChild(document.createElement("br"));
+    titel.appendChild(document.createTextNode(woerter.slice(haelfte).join(" ") + " "));
+    titel.appendChild(neuesElement("em", "", letztes));
+    hero.append(neuesElement("div", "eyebrow", "LIVE MUSIC · MEMORIES · STORIES"), titel);
+    const seit = erstes ? new Date(erstes + "T00:00").toLocaleDateString("de-DE", { day:"numeric", month:"long", year:"numeric" }) : "";
+    hero.appendChild(neuesElement("p", "", "Willkommen in " + (besitzer ? besitzer + (/s$/i.test(besitzer) ? "’" : "s") : "meinem") +
+      " Konzerttagebuch. Hier sammle ich Live-Momente, unvergessliche Festivals und Erinnerungen" + (seit ? " seit dem " + seit : "") + "."));
+    if (!besitzer) {
+      const feld = neuesElement("input", "", "");
+      feld.placeholder = "Dein Name";
+      feld.style.maxWidth = "240px";
+      hero.append(feld);
+      knopf(hero, "Speichern", "", () => { besitzer = feld.value.trim(); localStorage.setItem("besitzer", besitzer); naviBauen(); blaettern(0); });
+    }
+    const zeile = neuesElement("div", "zeile", "");
+    hero.appendChild(zeile);
+    knopf(zeile, "Konzerte entdecken ↗", "primaer", () => design.seitenModus ? seiteOeffnen("konzerte") : blaettern(konzerte.length ? 2 : 1));
+    knopf(zeile, design.seitenModus ? "Über das Tagebuch" : "➕ Neues Konzert eintragen", "", () => design.seitenModus ? seiteOeffnen("ueber") : neuesKonzert());
+    startFlaeche.appendChild(aussen);
+  }
+  if (design.stats) statsReihe();
+  if (design.letzte && konzerte.length) {
+    startFlaeche.appendChild(neuesElement("h2", "", "🔥 Meine letzten Konzertmomente"));
+    const raster = neuesElement("div", "karten", "");
+    const neueste = [...konzerte].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 3);
+    for (const k of neueste) raster.appendChild(karteFuer(k));
+    startFlaeche.appendChild(raster);
+  }
+  if (design.jahr) jahrBereich();
+  if (design.wand) wandBereich();
+  if (design.zeitleiste) zeitleiste();
+  if (design.footerAn) fussBauen();
+
+}
+
 function startseite() {
+  if (design.modernStart) return moderneStart();
   links.classList.add("mitte");
   rechts.classList.add("mitte");
   links.appendChild(neuesElement("h1", "", "Mein Konzert-Tagebuch"));
@@ -619,7 +1188,7 @@ function startseite() {
   if (erstes) links.appendChild(neuesElement("h2", "", "Konzerte seit dem " + datumText(erstes)));
   links.appendChild(neuesElement("div", "sticker", design.sticker));
   knopf(rechts, "Konzert / Festival eintragen", "menu", () => neuesKonzert());
-  knopf(rechts, "Bisherige Konzerte (Index)", "menu", () => blaettern(1));
+  knopf(rechts, "Bisherige Konzerte (Index)", "menu", () => { indexFilter = "alle"; blaettern(1); });
   knopf(rechts, "Konzerte anschauen", "menu", () => blaettern(konzerte.length ? 2 : 1));
   knopf(rechts, "Zusammenfassung", "menu", () => blaettern(konzerte.length + 2));
   knopf(rechts, "Alben", "menu", alben);
@@ -631,12 +1200,13 @@ function datumText(d) {
 }
 
 function index() {
-  links.appendChild(neuesElement("h2", "", "Index"));
+  links.appendChild(neuesElement("h2", "", { alle:"Index", konzert:"Konzerte", festival:"Festivals" }[indexFilter]));
   if (!konzerte.length) links.appendChild(neuesElement("p", "", "Noch keine Konzerte eingetragen."));
-  konzerte.forEach((k, i) => {
+  const sichtbar = konzerte.filter((k) => indexFilter === "alle" || (indexFilter === "festival") === (k.art === "festival"));
+  sichtbar.forEach((k, i) => {
     const text = [k.band, k.art === "festival" ? "Festival" : k.tour, datumText(k.datum)].filter(Boolean).join(" - ");
     // erst die linke Seite füllen, dann die rechte
-    knopf(i < 12 ? links : rechts, text || "Ohne Namen", "eintrag", () => blaettern(i + 2));
+    knopf(i < 12 ? links : rechts, text || "Ohne Namen", "eintrag", () => blaettern(konzerte.indexOf(k) + 2));
   });
 }
 
@@ -880,24 +1450,28 @@ function zusammenfassung() {
   function merken(name, art) {
     const schluessel = name.trim().toLowerCase();
     if (!schluessel) return;
-    gesehen[schluessel] ??= { name: name.trim(), live: 0, support: 0 };
+    gesehen[schluessel] ??= { name: name.trim(), live: 0, support: 0, feature: 0 };
     gesehen[schluessel][art]++;
   }
   for (const k of konzerte) {
     for (const name of bandsVon(k)) merken(name, "live");
     // mehrere Vorbands werden durch Komma getrennt
     for (const name of (k.support || "").split(",")) merken(name, "support");
+    // Features: pro Zeile "Gast - Song", gezählt wird der Name vor dem Trennzeichen
+    for (const zeile of (k.features || "").split("\n")) merken(zeile.split(/\s[-–—]\s|:/)[0], "feature");
   }
-  const summe = (e) => e.live + e.support;
+  const summe = (e) => e.live + e.support + e.feature;
   for (const e of Object.values(gesehen).sort((x, y) => summe(y) - summe(x)).slice(0, 10)) {
     const teile = [];
     if (e.live) teile.push(e.live + "× Live");
     if (e.support) teile.push(e.support + "× als Support");
+    if (e.feature) teile.push(e.feature + "× als Feature");
     zeile(rechts, e.name + ": " + teile.join(", "));
   }
 }
 
 designAnwenden();
+hintergrundLaden();
 blaettern(0);
 </script>
 </html>
