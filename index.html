@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"></head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mein Konzert-Tagebuch</title>
+<title>The Gig Archives | Jadebreakers Konzerttagebuch</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Permanent+Marker&family=Metal+Mania&family=Pacifico&family=Bangers&family=Inter:wght@400;600&family=Cormorant+Garamond:wght@600&display=swap">
 <style>
   :root { --papier:#ffffff; --linie:#cfe3f7; --tinte:#3d3a66; --leder:#c9b8ee; --bg1:#ffe3ec; --bg2:#e3f0ff; --schrift:"Caveat","Segoe Print",cursive; }
@@ -232,9 +232,253 @@
   .hero button { border-radius:11px; padding:12px 18px; font-weight:700; background:#241a32; color:#fff; border:1px solid #73538e; }
   .hero button.primaer { background:var(--akzent, #b56cff) !important; color:#160b20 !important; border-color:var(--akzent, #b56cff); }
   [hidden] { display:none !important; }
+
+/* The Gig Archives: Startseiten-Feinschliff */
+#navi .logo { display:flex; align-items:center; gap:9px; font-size:.95rem; }
+#navi .logo .ticket-icon { display:inline-grid; place-items:center; width:34px; height:27px; flex-shrink:0; color:#d7a3ff; border:3px solid currentColor; border-radius:6px; font-size:18px; transform:rotate(-9deg); }
+#navi .logo .akzent { color:#c78aff; }
+.hero { min-height:410px; background-image:radial-gradient(circle at 85% 30%,rgba(116,57,145,.42),transparent 45%),linear-gradient(125deg,#241631,#110f1a 75%); }
+.hero h1 { font-family:Inter,system-ui,sans-serif; font-size:clamp(2.1rem,5vw,4rem); }
+.hero .eyebrow { margin-bottom:16px; }
+.hero::after { opacity:.85; }
+#start .stats { margin:22px 0 38px; }
+#start .stat { padding:20px 10px; }
+#start .karten .bild { height:190px; }
+#start .karten .karte { transition:transform .2s,border-color .2s; }
+#start .karten .karte:hover { transform:translateY(-3px); border-color:#9c69d4; }
+#start .section-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:36px 0 14px; }
+#start .section-heading h2 { margin:0; }
+#start .section-heading button { font:600 15px Inter,system-ui,sans-serif; border:1px solid var(--linie); border-radius:10px; padding:8px 14px; }
+#start .feature-highlight { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; background:var(--papier); border:1px solid var(--linie); border-radius:18px; overflow:hidden; margin-top:18px; font-family:Inter,system-ui,sans-serif; }
+#start .feature-art { min-height:230px; display:grid; place-items:center; background:linear-gradient(135deg,#502778,#171121); color:#d7a3ff; font-size:75px; overflow:hidden; }
+#start .feature-art img { width:100%; height:100%; max-height:330px; object-fit:cover; }
+#start .feature-copy { padding:30px; align-self:center; }
+#start .feature-copy h3 { font-size:clamp(22px,3vw,32px); line-height:1.2; margin:8px 0; color:var(--ueberschrift,var(--tinte)); }
+#start .feature-copy p { white-space:normal; line-height:1.55; font-size:15px; margin:10px 0 20px; }
+#start .feature-copy button { font-size:15px; border-radius:10px; padding:10px 16px; }
+#start .intro-box { padding:28px; background:var(--papier); border:1px solid var(--linie); border-radius:18px; margin-top:35px; font-family:Inter,system-ui,sans-serif; }
+#start .intro-box h2 { text-align:left; margin:6px 0 10px; }
+#start .intro-box h2::after { margin-left:0; }
+#start .intro-box p { white-space:normal; line-height:1.6; font-size:16px; max-width:780px; }
+#start .intro-box button { margin-top:15px; font-size:15px; padding:9px 15px; border-radius:10px; }
+#start .wand { margin-top:0; }
+@media(max-width:700px) { #start .feature-highlight { grid-template-columns:1fr; } #start .feature-art { min-height:180px; } #start .feature-copy { padding:22px; } #navi .logo { font-size:.82rem; } .hero { min-height:0; } }
+
+/* Originales The Gig Archives Logo, transparent eingebettet */
+#navi .logo { min-width:0; }
+#navi .logo .brand-image { display:block; width:clamp(165px,19vw,235px); height:54px; object-fit:contain; object-position:left center; }
+/* Benutzerkonto in der Startseiten-Kopfzeile */
+.account-bar { width:100%;max-width:1160px;display:flex;justify-content:flex-end;align-items:center;gap:15px;padding:4px 4px 0;font:14px Inter,system-ui,sans-serif;color:var(--tinte); }
+.account-actions { display:flex;gap:8px;flex-wrap:wrap;align-items:center; }
+.account-actions button { font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--linie);border-radius:10px;padding:9px 15px;background:var(--papier);color:var(--ueberschrift,var(--tinte)); }
+.account-actions button.account-primary { background:#b56cff;color:#160b20;border-color:#b56cff; }
+#authDialog { width:min(440px,calc(100vw - 28px));max-height:90vh;overflow:auto;background:#1b1626;color:#f7f2fc;border:1px solid #6d4a8a;border-radius:18px;padding:30px;font:15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 80px #0008; }
+#authDialog::backdrop { background:rgba(4,2,12,.78); }
+#authDialog .auth-close { float:right;border:1px solid #655279;background:transparent;color:white;border-radius:8px;padding:4px 10px; }
+#authDialog .auth-kicker { font-size:11px;letter-spacing:2px;color:#c78aff;font-weight:700;margin-bottom:10px; }
+#authDialog h2 { font:750 27px Inter,system-ui,sans-serif;text-align:left;color:white;margin:6px 0 10px; }
+#authDialog h2::after { display:none; }
+#authDialog .auth-description { font:14px/1.6 Inter,system-ui,sans-serif;color:#c8bed4;white-space:normal;margin:0 0 20px; }
+#authDialog label { display:block;font-weight:600;margin:14px 0 6px; }
+#authDialog input { display:block;width:100%;padding:12px;border-radius:10px;border:1px solid #655279;background:#120e1a;color:white;font:15px Inter,system-ui,sans-serif; }
+#authDialog .auth-submit { display:block;width:100%;padding:12px;margin-top:22px;border-radius:10px;background:#b56cff;border:1px solid #b56cff;color:#160b20;font-weight:750; }
+#authDialog .auth-switch { display:block;margin:12px auto 0;border:0;background:transparent;color:#d9b5ff;font-size:14px; }
+#authFeedback { white-space:normal;line-height:1.5;font-size:14px;margin-top:12px; }
+@media(max-width:700px){ .account-bar{flex-wrap:wrap;justify-content:center;text-align:center;padding:8px 10px;} #navi .logo .brand-image{width:180px;height:46px;} }
+
+/* V3: großzügige Einstellungsseite mit klaren Bereichen */
+#buch.flach { width:min(100%,1160px); max-width:1160px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:22px; padding:28px; background:transparent; border:0; box-shadow:none; align-items:start; }
+#buch.flach::before { display:none; }
+#buch.flach .seite { min-width:0; padding:28px; background:var(--papier); border:1px solid var(--linie); border-radius:20px; box-shadow:0 8px 30px rgba(0,0,0,.16); }
+#buch.flach .seite h2 { font:750 clamp(24px,3vw,31px)/1.2 Inter,system-ui,sans-serif; margin:0 0 25px; }
+#buch.flach .farbe { display:flex; align-items:center; gap:18px; justify-content:space-between; min-height:55px; margin:0; padding:11px 3px; border-bottom:1px solid var(--linie); font:500 15px/1.4 Inter,system-ui,sans-serif; }
+#buch.flach .farbe input[type=color] { flex:0 0 62px; height:40px; padding:3px; border:1px solid var(--linie); border-radius:9px; background:transparent; cursor:pointer; }
+#buch.flach .farbe input[type=checkbox] { width:20px!important; height:20px; flex:0 0 20px; accent-color:var(--akzent,#b56cff); }
+#buch.flach .farbe select { max-width:58%; padding:9px; border:1px solid var(--linie); border-radius:9px; background:var(--papier); font:14px Inter,system-ui,sans-serif; }
+#buch.flach .farbe input:not([type=color]):not([type=checkbox]) { max-width:58%; padding:9px; border:1px solid var(--linie); border-radius:9px; font:14px Inter,system-ui,sans-serif; }
+#buch.flach .settings-subtitle { margin:28px 0 10px; padding-bottom:9px; border-bottom:2px solid var(--akzent,#b56cff); color:var(--ueberschrift,var(--tinte)); font:700 17px Inter,system-ui,sans-serif; }
+#buch.flach .themen { justify-content:flex-start; gap:10px; margin:0 0 22px; }
+#buch.flach .themen button { padding:8px 15px; border-radius:10px; font:600 14px Inter,system-ui,sans-serif; }
+#buch.flach .upload { padding:16px; border:1px dashed var(--linie); border-radius:12px; margin:14px 0; font:14px Inter,system-ui,sans-serif; }
+#buch.flach .upload .wahl { display:inline-block; padding:10px 15px; border-radius:9px; }
+#buch.flach .seite>p { font:14px/1.6 Inter,system-ui,sans-serif; white-space:normal; opacity:.85; }
+#buch.flach .unten { margin-top:30px; }
+#buch.flach .unten button { max-width:none; padding:11px 15px; font:600 15px Inter,system-ui,sans-serif; }
+#buch.flach .settings-intro { grid-column:1/-1; padding:0 4px 4px; }
+#buch.flach .settings-intro h1 { text-align:left; margin:0 0 8px; font:800 clamp(28px,4vw,42px) Inter,system-ui,sans-serif; }
+#buch.flach .settings-intro p { font:15px/1.6 Inter,system-ui,sans-serif; white-space:normal; }
+@media(max-width:800px){ #buch.flach { grid-template-columns:1fr; padding:8px; gap:16px; } #buch.flach .seite { padding:20px; } }
+
+/* V4: Alle Seiten nutzen die verfügbare Bildschirmhöhe statt zusammenzuschrumpfen. */
+html { min-height:100%; }
+body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-items:center; }
+#navi { flex-shrink:0; }
+#accountBar { flex-shrink:0; }
+#start:not([hidden]) { display:flex; flex-direction:column; flex:1 0 auto; width:100%; min-height:calc(100vh - 170px); min-height:calc(100dvh - 170px); padding-bottom:24px; }
+#start .fuss { margin-top:auto; padding-top:22px; }
+#buch:not([hidden]) { flex:1 0 auto; align-self:center; margin-bottom:24px; }
+#buch.flach:not([hidden]) { flex:0 0 auto; }
+@media(max-width:700px) {
+  #start:not([hidden]) { min-height:calc(100dvh - 190px); }
+  #buch:not([hidden]) { width:100%; }
+}
+
+/* V5: Moderner, großzügiger Editor für Konzerte und Festivals */
+#buch.editor-modus { width:min(100%,1160px);max-width:1160px;display:block;flex:0 0 auto;padding:0;background:transparent;border:0;box-shadow:none;perspective:none;margin:20px auto 35px; }
+#buch.editor-modus::before,#buch.editor-modus .seite::before,#buch.editor-modus .seite::after { display:none!important; }
+#buch.editor-modus #links { min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none; }
+#buch.editor-modus #rechts { display:none; }
+#buch.editor-modus #links>h2 { text-align:left;font:800 clamp(28px,4vw,42px) Inter,system-ui,sans-serif;margin:0 0 22px; }
+#buch.editor-modus #links>h2::after { margin:12px 0 0; }
+#buch.editor-modus .eingabe { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;font:15px/1.45 Inter,system-ui,sans-serif; }
+#buch.editor-modus .editor-section { min-width:0;display:flex;flex-direction:column;gap:14px;padding:26px;background:var(--papier);border:1px solid var(--linie);border-radius:18px;box-shadow:0 7px 26px #0002; }
+#buch.editor-modus .editor-section h3 { margin:0 0 5px;color:var(--ueberschrift,var(--tinte));font:750 20px Inter,system-ui,sans-serif; }
+#buch.editor-modus .editor-section .section-note { margin:-4px 0 4px;white-space:normal;line-height:1.55;color:var(--tinte);opacity:.85;font-size:13px; }
+#buch.editor-modus .editor-field { min-width:0;display:flex;flex-direction:column;gap:7px; }
+#buch.editor-modus .editor-field>label,#buch.editor-modus .editor-field>span { font:650 14px Inter,system-ui,sans-serif;margin:0; }
+#buch.editor-modus .editor-field input,#buch.editor-modus .editor-field textarea,#buch.editor-modus .editor-field select { width:100%;max-width:100%;padding:12px 13px;border:1px solid var(--linie);border-radius:10px;background:var(--papier);color:var(--ueberschrift,var(--tinte));font:15px Inter,system-ui,sans-serif; }
+#buch.editor-modus .editor-field textarea { min-height:115px;resize:vertical; }
+#buch.editor-modus .editor-field input:focus,#buch.editor-modus .editor-field textarea:focus { border-color:var(--akzent,#b56cff); }
+#buch.editor-modus .editor-field.upload { display:flex;position:relative;gap:7px;padding:15px;border:1px dashed var(--linie);border-radius:12px; }
+#buch.editor-modus .editor-field.upload .wahl { display:inline-block;width:max-content;padding:9px 15px;border-radius:9px;background:var(--knopf,#b56cff);color:var(--knopftext,#fff); }
+#buch.editor-modus .editor-field.upload input { position:absolute;width:1px;height:1px;opacity:0; }
+#buch.editor-modus .editor-field.upload small { font-size:12px;overflow-wrap:anywhere; }
+#buch.editor-modus .tag { border:1px solid var(--linie);border-radius:10px;padding:12px; }
+#buch.editor-modus .tag input,#buch.editor-modus .tag textarea { background:var(--papier);padding:10px;border:1px solid var(--linie);border-radius:8px; }
+#buch.editor-modus .editor-footer { grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;padding:20px 0; }
+#buch.editor-modus .editor-footer button { padding:12px 24px;border-radius:10px;font:700 15px Inter,system-ui,sans-serif; }
+#buch.editor-modus .editor-footer .editor-save { background:var(--knopf,#b56cff);color:var(--knopftext,#fff); }
+@media(max-width:780px){ #buch.editor-modus .eingabe { grid-template-columns:1fr; } #buch.editor-modus .editor-section { padding:20px; } #buch.editor-modus .editor-footer button { flex:1; } }
+
+/* V7: Konzertstatistiken als Dashboard */
+#start .stats-dashboard { font-family:Inter,system-ui,sans-serif; }
+#start .stats-header { display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0 22px; }
+#start .stats-header p { margin:0;white-space:normal;line-height:1.6;font-size:15px; }
+#start .stats-header select { width:auto;min-width:150px;padding:11px 15px;border:1px solid var(--linie);border-radius:10px;background:var(--papier);color:var(--ueberschrift,var(--tinte));font:600 14px Inter,system-ui,sans-serif; }
+#start .stats-kpis { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:0 0 25px; }
+#start .stats-kpi { padding:23px;background:var(--papier);border:1px solid var(--linie);border-radius:17px;min-width:0; }
+#start .stats-kpi .kpi-icon { font-size:25px;display:block;margin-bottom:12px; }
+#start .stats-kpi strong { display:block;font-size:clamp(25px,3vw,37px);line-height:1.1;color:var(--ueberschrift,var(--tinte)); }
+#start .stats-kpi small { display:block;margin-top:9px;color:var(--tinte);font-size:13px; }
+#start .stats-panels { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px; }
+#start .stats-panel { min-width:0;padding:25px;background:var(--papier);border:1px solid var(--linie);border-radius:18px; }
+#start .stats-panel h3 { font:750 20px Inter,system-ui,sans-serif;color:var(--ueberschrift,var(--tinte));margin:0 0 6px; }
+#start .stats-panel .panel-description { margin:0 0 21px;white-space:normal;line-height:1.5;font-size:13px;opacity:.85; }
+#start .stats-bar-row { margin:16px 0; }
+#start .stats-bar-label { display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px;font-size:14px; }
+#start .stats-bar-label span { overflow-wrap:anywhere; }
+#start .stats-track { height:10px;border-radius:99px;background:var(--linie);overflow:hidden; }
+#start .stats-fill { height:100%;border-radius:99px;background:linear-gradient(90deg,#8547c5,#c58bff); }
+#start .stats-list { display:grid;gap:11px; }
+#start .stats-list-row { display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid var(--linie);font-size:14px; }
+#start .stats-list-row strong { color:var(--ueberschrift,var(--tinte)); }
+#start .stats-empty { font-size:14px;line-height:1.6;white-space:normal;opacity:.8; }
+#start .stats-timeline { margin-top:20px; }
+#start .stats-timeline-item { display:flex;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linie); }
+#start .stats-timeline-item .timeline-date { min-width:96px;font-size:13px;opacity:.8; }
+#start .stats-timeline-item button { text-align:left;font:600 14px Inter,system-ui,sans-serif;border:0;padding:3px 0; }
+#start .stats-panel-wide { grid-column:1/-1; }
+@media(max-width:850px){ #start .stats-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } #start .stats-panels { grid-template-columns:1fr; } #start .stats-panel-wide { grid-column:auto; } }
+@media(max-width:440px){ #start .stats-kpi { padding:15px; } #start .stats-panel { padding:18px; } }
+
+/* V8: typografischer Feinschliff der Startseite */
+#start .hero { min-height:355px; padding:42px 6%; }
+#start .hero h1 { font-size:clamp(32px,4.1vw,52px);letter-spacing:-.035em;line-height:1.12; }
+#start .hero p { font-size:15px;line-height:1.65;max-width:600px; }
+#start .hero .eyebrow { font-size:11px;letter-spacing:2px; }
+#start .hero button { font-size:14px;padding:11px 17px; }
+#start h2 { font-family:Inter,system-ui,sans-serif;font-size:clamp(20px,2.4vw,27px);line-height:1.3; }
+#start .stat b { font-size:clamp(23px,3vw,31px); }
+#start .stat span { font:14px Inter,system-ui,sans-serif; }
+#start .karte .text b { font:700 18px Inter,system-ui,sans-serif; }
+#start .karte .text { font:14px/1.5 Inter,system-ui,sans-serif; }
+#start .feature-copy h3 { font-size:clamp(21px,2.6vw,29px); }
+#start .intro-box h2 { font-size:clamp(21px,2.6vw,28px); }
+/* V8: Fotogalerie */
+#start .gallery-header { margin:12px 0 22px; }
+#start .gallery-header p { font:15px/1.6 Inter,system-ui,sans-serif;white-space:normal;max-width:760px; }
+#start .gallery-controls { display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px; }
+#start .gallery-controls input,#start .gallery-controls select { background:var(--papier);color:var(--ueberschrift,var(--tinte));border:1px solid var(--linie);border-radius:10px;padding:11px 14px;font:14px Inter,system-ui,sans-serif; }
+#start .gallery-controls input { flex:1;min-width:190px; }
+#start .gallery-count { font:13px Inter,system-ui,sans-serif;opacity:.8;margin:0 0 18px; }
+#start .gallery-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px; }
+#start .gallery-card { min-width:0;background:var(--papier);border:1px solid var(--linie);border-radius:15px;overflow:hidden;transition:transform .2s,border-color .2s; }
+#start .gallery-card:hover { transform:translateY(-3px);border-color:#a56cdb; }
+#start .gallery-photo { display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:linear-gradient(120deg,#4b246f,#171121); }
+#start .gallery-card-info { padding:15px;display:grid;gap:5px; }
+#start .gallery-card-info strong { font:700 17px Inter,system-ui,sans-serif;color:var(--ueberschrift,var(--tinte));overflow-wrap:anywhere; }
+#start .gallery-card-info small { font:13px Inter,system-ui,sans-serif;opacity:.85; }
+#start .gallery-card-info button { width:max-content;max-width:100%;margin-top:7px;border:0;padding:4px 0;color:var(--akzent,#b56cff);font:650 14px Inter,system-ui,sans-serif;text-align:left; }
+#start .gallery-empty { padding:36px;background:var(--papier);border:1px dashed var(--linie);border-radius:16px;font:15px/1.6 Inter,system-ui,sans-serif; }
+/* V8: ausdrücklich lokaler Demo-Zugang, keine echten Benutzerkonten */
+#authDialog .demo-access { margin-top:18px;padding:16px;border:1px solid #77519c;background:#2c1d3b;border-radius:12px; }
+#authDialog .demo-access strong { display:block;color:#eedaff;font-size:14px;margin-bottom:8px; }
+#authDialog .demo-access p { margin:4px 0;white-space:normal;font:13px/1.55 Inter,system-ui,sans-serif; }
+#authDialog .demo-access code { color:#e9c9ff;overflow-wrap:anywhere; }
+#authDialog .demo-access button { margin-top:10px;padding:8px 12px;border:1px solid #b56cff;border-radius:9px;color:white;background:#4a2a63;font:650 13px Inter,system-ui,sans-serif; }
+@media(max-width:780px){ #start .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:500px){ #start .gallery-grid { grid-template-columns:1fr; } #start .hero { padding:35px 23px; } }
+
+/* V9: eigene Startseite für Gäste, Profil nur nach Anmeldung */
+#start .guest-hero { position:relative;overflow:hidden;min-height:420px;display:flex;align-items:center;padding:56px 7%;border:1px solid #684585;border-radius:24px;background:radial-gradient(circle at 85% 25%,#713c9580,transparent 45%),linear-gradient(125deg,#21152e,#100e19 75%);font-family:Inter,system-ui,sans-serif; }
+#start .guest-hero::after { content:'♫';position:absolute;right:5%;top:0;color:#c78aff19;font-size:230px;line-height:1;pointer-events:none; }
+#start .guest-hero-content { position:relative;z-index:1;max-width:720px; }
+#start .guest-hero h1 { text-align:left;font:800 clamp(35px,4.6vw,57px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:16px 0; }
+#start .guest-hero h1 em { font-style:normal;color:#c78aff; }
+#start .guest-hero p { white-space:normal;font:16px/1.7 Inter,system-ui,sans-serif;color:#e2d7ec;max-width:620px; }
+#start .guest-actions { display:flex;gap:12px;flex-wrap:wrap;margin-top:24px; }
+#start .guest-actions button { border-radius:11px;padding:12px 20px;font:700 14px Inter,system-ui,sans-serif; }
+#start .guest-actions .guest-primary { background:#b56cff;border-color:#b56cff;color:#1c0c28; }
+#start .guest-actions .guest-secondary { color:#fff;border-color:#8465a0;background:#24182e; }
+#start .guest-features { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 30px; }
+#start .guest-feature { padding:23px;background:var(--papier);border:1px solid var(--linie);border-radius:16px;font-family:Inter,system-ui,sans-serif; }
+#start .guest-feature span { font-size:27px; }
+#start .guest-feature h3 { font-size:18px;margin:12px 0 7px;color:var(--ueberschrift,var(--tinte)); }
+#start .guest-feature p { white-space:normal;font-size:14px;line-height:1.6;margin:0; }
+#start .guest-discover { padding:27px;background:var(--papier);border:1px solid var(--linie);border-radius:17px;font-family:Inter,system-ui,sans-serif; }
+#start .guest-discover h2 { text-align:left;margin:0 0 9px; }
+#start .guest-discover h2::after { margin-left:0; }
+#start .guest-discover p { white-space:normal;font-size:15px;line-height:1.65; }
+#start .guest-discover button { margin-top:14px;border-radius:10px;padding:10px 16px;font:700 14px Inter,system-ui,sans-serif; }
+#start .profile-card { margin:20px 0 28px;padding:22px 26px;border:1px solid var(--linie);border-radius:16px;background:var(--papier);font-family:Inter,system-ui,sans-serif; }
+#start .profile-card h2 { text-align:left;margin:0 0 10px; }
+#start .profile-card h2::after { margin-left:0; }
+#start .profile-card p { font-size:14px;white-space:normal;line-height:1.55; }
+#start .profile-form { display:flex;gap:10px;flex-wrap:wrap;margin-top:13px; }
+#start .profile-form input { flex:1;min-width:180px;max-width:380px;padding:10px 13px;border:1px solid var(--linie);border-radius:10px;background:var(--papier);font:15px Inter,system-ui,sans-serif; }
+#start .profile-form button { padding:10px 17px;border-radius:10px;font:700 14px Inter,system-ui,sans-serif;background:var(--knopf,#b56cff);color:var(--knopftext,#fff); }
+@media(max-width:700px){ #start .guest-features { grid-template-columns:1fr; } #start .guest-hero { min-height:0;padding:38px 24px; } #start .guest-hero::after { font-size:145px;right:-15px; } }
 </style>
 
 <nav id="navi" hidden></nav>
+<div id="accountBar" class="account-bar" aria-label="Benutzerkonto">
+  <span id="accountStatus">Entdecke The Gig Archives</span>
+  <div class="account-actions" id="accountActions">
+    <button type="button" id="openLogin">Anmelden</button>
+    <button type="button" id="openSignup" class="account-primary">Konto erstellen</button>
+  </div>
+</div>
+<dialog id="authDialog" aria-labelledby="authTitle">
+  <button type="button" class="auth-close" id="closeAuth" aria-label="Schließen">✕</button>
+  <div class="auth-kicker">THE GIG ARCHIVES · COMMUNITY</div>
+  <h2 id="authTitle">Anmelden</h2>
+  <p class="auth-description" id="authDescription">Melde dich an, um dein Benutzerkonto zu nutzen.</p>
+  <form id="authForm">
+    <label for="authEmail">E-Mail-Adresse</label><input id="authEmail" type="email" autocomplete="email" required placeholder="name@beispiel.de">
+    <label for="authPassword">Passwort</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Mindestens 6 Zeichen">
+    <label id="authRepeatLabel" hidden for="authRepeat">Passwort wiederholen</label><input id="authRepeat" type="password" autocomplete="new-password" minlength="6" hidden>
+    <button class="auth-submit" id="authSubmit" type="submit">Anmelden</button>
+  </form>
+  <div class="demo-access" id="demoAccess">
+    <strong>🧪 Testzugang (nur lokale Vorschau)</strong>
+    <p>E-Mail: <code>demo@thegigarchives.test</code></p>
+    <p>Passwort: <code>GigDemo2026!</code></p>
+    <p>Dieser Zugang simuliert eine Anmeldung nur in diesem Browser. Er erstellt kein echtes Konto und schützt keine Daten.</p>
+    <button type="button" id="fillDemo">Testdaten einfügen</button>
+  </div>
+  <p id="authFeedback" role="status" aria-live="polite"></p>
+  <button type="button" class="auth-switch" id="authSwitch">Noch kein Konto? Jetzt registrieren</button>
+</dialog>
 <div id="start" hidden></div>
 <div id="buch">
   <div class="seite" id="links"></div>
@@ -268,12 +512,31 @@
 </div>
 
 </div>
-<script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer>
+</script>
+<script defer>
 let konzerte = JSON.parse(localStorage.getItem("konzerte")) || [];
 let besitzer = localStorage.getItem("besitzer") || "";
+// Clientseitige UI-Sperre für die Vorschau; keine serverseitige Autorisierung.
+let currentAuthUser = null;
+let demoSignedIn = false;
+function istAngemeldet() { return !!currentAuthUser || demoSignedIn; }
+function anmeldungErforderlich() {
+  if (istAngemeldet()) return false;
+  authOpen("login");return true;
+}
+function profilSchluessel() { return "gig_archives_name_" + (demoSignedIn ? "demo" : (currentAuthUser?.id || "guest")); }
+function profilName() { return localStorage.getItem(profilSchluessel()) || ""; }
+function ansichtAktualisieren() {
+  if (!istAngemeldet() && (!startFlaeche.hidden || !buch.hidden)) { blaettern(0);return; }
+  naviBauen();
+  if (!startFlaeche.hidden && seite === 0) blaettern(0);
+}
+
 let bearbeitet = null;   // Konzert, das gerade geändert wird
 let seite = 0;   // 0 = Startseite, 1 = Index, dann die Konzerte, zuletzt Zusammenfassung
 
+const THE_GIG_ARCHIVES_LOGO = "data:image/webp;base64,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";
 const buch = document.getElementById("buch");
 const navi = document.getElementById("navi");
 const startFlaeche = document.getElementById("start");
@@ -330,7 +593,7 @@ function zeigeMedien(k, neuLaden = () => blaettern(seite)) {
       }
       kachel.prepend(element);
     });
-    knopf(kachel, "✕", "weg", async () => {
+    if (istAngemeldet()) knopf(kachel, "✕", "weg", async () => {
       if (!confirm("Diese Datei entfernen?")) return;
       k.medien = k.medien.filter((x) => x.id !== m.id);
       localStorage.setItem("konzerte", JSON.stringify(konzerte));
@@ -341,6 +604,7 @@ function zeigeMedien(k, neuLaden = () => blaettern(seite)) {
 }
 
 async function speichern() {
+  if (anmeldungErforderlich()) return;
   try {
     const datei = document.getElementById("foto").files[0];
     const logoDatei = document.getElementById("logo").files[0];
@@ -445,9 +709,10 @@ function knopf(ziel, text, klasse, aktion) {
 }
 
 function leeren() {
+  buch.querySelectorAll(":scope > .settings-intro").forEach(el => el.remove());
   ansicht = "";
   naviBauen();
-  buch.classList.remove("flach");
+  buch.classList.remove("flach", "editor-modus");
   startFlaeche.hidden = true;
   buch.hidden = false;
   adressen.forEach((a) => URL.revokeObjectURL(a));
@@ -671,6 +936,7 @@ function schriftHinzufuegen() {
 }
 
 function einstellungen() {
+  if (anmeldungErforderlich()) return;
   leeren();
   buch.classList.add("flach");   // normale Seite statt Buch
   links.appendChild(neuesElement("h2", "", "Einstellungen"));
@@ -787,6 +1053,23 @@ function einstellungen() {
   rechts.appendChild(unten);
   knopf(unten, "Zurücksetzen", "menu", () => { design = { ...standard }; designAnwenden(); einstellungen(); });
   knopf(unten, "Zurück zur Startseite", "menu", () => blaettern(0));
+  // Abschnittsüberschriften verbessern die Orientierung, ohne vorhandene Felder zu ersetzen.
+  const intro = neuesElement("div", "settings-intro", "");
+  intro.appendChild(neuesElement("h1", "", "Design & Einstellungen"));
+  intro.appendChild(neuesElement("p", "", "Gestalte The Gig Archives nach deinem Geschmack. Alle Änderungen werden automatisch gespeichert."));
+  buch.prepend(intro);
+  const labels = [...links.querySelectorAll(":scope > label.farbe")];
+  const gruppen = [
+    ["Farben & Oberflächen", "Einband"],
+    ["Hintergrund", "Hintergrund"],
+    ["Darstellung & Funktionen", "Navigationsleiste oben"],
+    ["Schrift & Branding", "Slogan"]
+  ];
+  for (const [titel, startText] of gruppen) {
+    const anker = labels.find(el => el.textContent.trim().startsWith(startText));
+    if (anker) anker.before(neuesElement("h3", "settings-subtitle", titel));
+  }
+  rechts.prepend(neuesElement("h3", "settings-subtitle", "Persönliche Gestaltung"));
 }
 
 // Alben: ein Album pro Konzert
@@ -832,7 +1115,7 @@ function album(k) {
   knopf(links, "Alle Alben", "start", alben);
   const aktionen = neuesElement("div", "aktionen", "");
   rechts.appendChild(aktionen);
-  knopf(aktionen, "Hinzufügen", "", () => neuesKonzert(k));
+  if (istAngemeldet()) knopf(aktionen, "Hinzufügen", "", () => neuesKonzert(k));
   knopf(aktionen, "Zum Eintrag", "", () => blaettern(konzerte.indexOf(k) + 2));
   umschlagen("vorwaerts");
 }
@@ -841,10 +1124,12 @@ function naviBauen() {
   navi.textContent = "";
   navi.hidden = !design.navi;
   navi.classList.toggle("fix", !!design.navFix);
-  const logo = neuesElement("span", "logo", "🎸 ");
-  const [vorn, farbig] = (design.logo || (besitzer || "KONZERTTAGEBUCH").toUpperCase()).split("|");
-  logo.append(vorn);
-  if (farbig !== undefined) logo.appendChild(neuesElement("span", "akzent", farbig));
+  const logo = neuesElement("span", "logo", "");
+  const logoBild = document.createElement("img");
+  logoBild.src = THE_GIG_ARCHIVES_LOGO;
+  logoBild.alt = "The Gig Archives";
+  logoBild.className = "brand-image";
+  logo.appendChild(logoBild);
   navi.appendChild(logo);
   const menue = neuesElement("div", "menue", "");
   navi.appendChild(menue);
@@ -867,8 +1152,10 @@ function naviBauen() {
   }
   const rechtsBox = neuesElement("div", "rechtsbox", "");
   navi.appendChild(rechtsBox);
-  knopf(rechtsBox, "➕ Konzert hinzufügen", "primaer", () => neuesKonzert());
-  knopf(rechtsBox, "⚙️", "", () => einstellungen()).setAttribute("aria-label", "Einstellungen");
+  if (istAngemeldet()) {
+    knopf(rechtsBox, "➕ Konzert hinzufügen", "primaer", () => neuesKonzert());
+    knopf(rechtsBox, "⚙️", "", () => einstellungen()).setAttribute("aria-label", "Einstellungen");
+  }
   knopf(rechtsBox, "☰", "burger", () => menue.classList.toggle("offen")).setAttribute("aria-label", "Menü");
 }
 
@@ -945,7 +1232,7 @@ function wandBereich() {
     for (const m of (k.medien || []).filter((x) => !x.video).slice(0, 2)) kandidaten.push({ k, id: m.id });
   }
   if (!kandidaten.length) return;
-  startFlaeche.appendChild(neuesElement("h2", "", "📷 Meine schönsten Konzertmomente"));
+  if (ansicht !== "start") startFlaeche.appendChild(neuesElement("h2", "", "📷 Meine schönsten Konzertmomente"));
   const raster = neuesElement("div", "wand", "");
   for (const { k, url, id } of kandidaten.slice(0, 8)) {
     const kachel = neuesElement("button", "wandbild", "");
@@ -1021,7 +1308,7 @@ function fussBauen() {
 }
 
 function seiteKopf(titel) {
-  startFlaeche.appendChild(neuesElement("div", "eyebrow", (besitzer || "Mein").toUpperCase() + " · ARCHIV"));
+  startFlaeche.appendChild(neuesElement("div", "eyebrow", "THE GIG ARCHIVES · " + (besitzer || "JADEBREAKER").toUpperCase()));
   startFlaeche.appendChild(neuesElement("h2", "", titel));
 }
 
@@ -1052,26 +1339,45 @@ function listenSeite(art) {
 }
 
 function galerieSeite() {
-  seiteKopf("Fotogalerie");
-  const kandidaten = [];
-  for (const k of [...konzerte].sort((a, b) => b.datum.localeCompare(a.datum))) {
-    for (const url of [k.foto, ...(k.merch || [])].filter(Boolean)) kandidaten.push({ k, url });
-    for (const m of (k.medien || []).filter((x) => !x.video)) kandidaten.push({ k, id: m.id });
+  startFlaeche.appendChild(neuesElement("div", "eyebrow", "THE GIG ARCHIVES · THROUGH MY LENS"));
+  startFlaeche.appendChild(neuesElement("h2", "", "Meine Konzertgalerie"));
+  const kopf=neuesElement("div","gallery-header","");
+  kopf.appendChild(neuesElement("p","","Meine Konzerttickets, Merch-Fotos und Live-Aufnahmen, gesammelt an einem Ort. Wähle ein Jahr oder suche nach Künstler und Stadt."));
+  startFlaeche.appendChild(kopf);
+  const kandidaten=[];
+  for(const k of [...konzerte].sort((a,b)=>(b.datum||"").localeCompare(a.datum||""))) {
+    for(const url of [k.foto,...(k.merch||[])].filter(Boolean)) kandidaten.push({k,url});
+    for(const m of (k.medien||[]).filter(m=>!m.video)) kandidaten.push({k,id:m.id});
   }
-  if (!kandidaten.length) startFlaeche.appendChild(neuesElement("p", "leer", "Noch keine Bilder. Lade beim Eintragen Konzertkarten, Merch oder Fotos hoch."));
-  const raster = neuesElement("div", "wand", "");
-  for (const { k, url, id } of kandidaten) {
-    const kachel = neuesElement("button", "wandbild", "");
-    const img = document.createElement("img");
-    img.alt = k.band;
-    if (url) img.src = url;
-    else medium("get", id).then((datei) => { if (datei) { const a = URL.createObjectURL(datei); adressen.push(a); img.src = a; } });
-    kachel.appendChild(img);
-    kachel.onclick = () => blaettern(konzerte.indexOf(k) + 2);
-    raster.appendChild(kachel);
+  const controls=neuesElement("div","gallery-controls","");
+  const search=document.createElement("input");search.type="search";search.placeholder="Künstler oder Stadt suchen";search.setAttribute("aria-label","Galerie durchsuchen");
+  const year=document.createElement("select");year.setAttribute("aria-label","Galeriejahr auswählen");year.add(new Option("Alle Jahre",""));
+  [...new Set(kandidaten.map(x=>(x.k.datum||"").slice(0,4)).filter(Boolean))].sort().reverse().forEach(y=>year.add(new Option(y,y)));
+  controls.append(search,year);startFlaeche.appendChild(controls);
+  const count=neuesElement("p","gallery-count","");startFlaeche.appendChild(count);
+  const grid=neuesElement("div","gallery-grid","");startFlaeche.appendChild(grid);
+  function render() {
+    grid.textContent="";
+    const q=search.value.trim().toLocaleLowerCase("de");
+    const matches=kandidaten.filter(x=>(!year.value||(x.k.datum||"").startsWith(year.value)) && ((x.k.band||"")+" "+(x.k.stadt||"")).toLocaleLowerCase("de").includes(q));
+    count.textContent=matches.length+" von "+kandidaten.length+" Bildern";
+    if(!matches.length) {
+      grid.appendChild(neuesElement("p","gallery-empty",kandidaten.length?"Keine Bilder für diese Auswahl gefunden.":"Noch keine Fotos vorhanden. Lade bei einem Konzert oder Festival Bilder hoch, damit sie hier erscheinen."));
+      return;
+    }
+    for(const {k,url,id} of matches) {
+      const card=neuesElement("article","gallery-card","");
+      const img=document.createElement("img");img.className="gallery-photo";img.alt="Erinnerungsbild zu "+(k.band||"Konzert");img.loading="lazy";
+      if(url)img.src=url;
+      else medium("get",id).then(datei=>{if(datei&&img.isConnected){const a=URL.createObjectURL(datei);adressen.push(a);img.src=a;}}).catch(()=>{});
+      const info=neuesElement("div","gallery-card-info","");
+      info.appendChild(neuesElement("strong","",k.band||"Ohne Namen"));
+      info.appendChild(neuesElement("small","",[datumText(k.datum),k.stadt].filter(Boolean).join(" · ")));
+      knopf(info,"Zum Konzert ↗","",()=>blaettern(konzerte.indexOf(k)+2));
+      card.append(img,info);grid.appendChild(card);
+    }
   }
-  startFlaeche.appendChild(raster);
-  knopf(startFlaeche, "📖 Nach Konzert sortiert (Alben)", "", () => alben());
+  search.oninput=render;year.onchange=render;render();
 }
 
 function ueberSeite() {
@@ -1083,7 +1389,7 @@ function ueberSeite() {
   const anzeigen = () => {
     kasten.textContent = "";
     kasten.appendChild(neuesElement("p", "", localStorage.getItem("ueberMich") || standardText));
-    knopf(kasten, "Text bearbeiten", "", () => {
+    if (istAngemeldet()) knopf(kasten, "Text bearbeiten", "", () => {
       kasten.textContent = "";
       const feld = document.createElement("textarea");
       feld.value = localStorage.getItem("ueberMich") || standardText;
@@ -1092,6 +1398,90 @@ function ueberSeite() {
     });
   };
   anzeigen();
+}
+
+function statistikDashboard() {
+  startFlaeche.appendChild(neuesElement("div", "eyebrow", "THE GIG ARCHIVES · LIVE IN NUMBERS"));
+  startFlaeche.appendChild(neuesElement("h2", "", "Meine Konzertstatistiken"));
+  const dashboard = neuesElement("section", "stats-dashboard", "");
+  startFlaeche.appendChild(dashboard);
+  const header = neuesElement("div", "stats-header", "");
+  header.appendChild(neuesElement("p", "", "Meine Live-Erlebnisse auf einen Blick. Alle Werte werden aus meinen Konzert- und Festivaleinträgen berechnet."));
+  const jahre = [...new Set(konzerte.map(k => (k.datum || "").slice(0,4)).filter(Boolean))].sort().reverse();
+  const auswahl = document.createElement("select");
+  auswahl.setAttribute("aria-label", "Statistikjahr auswählen");
+  auswahl.add(new Option("Alle Jahre", ""));
+  jahre.forEach(j => auswahl.add(new Option(j,j)));
+  header.appendChild(auswahl); dashboard.appendChild(header);
+  const body = neuesElement("div", "", "");dashboard.appendChild(body);
+  function render() {
+    body.textContent = "";
+    const liste = konzerte.filter(k => !auswahl.value || (k.datum || "").startsWith(auswahl.value));
+    const festivals = liste.filter(k => k.art === "festival");
+    const konzerteNur = liste.filter(k => k.art !== "festival");
+    const namen = liste.flatMap(bandsVon).map(n => n.trim()).filter(Boolean);
+    const unique = new Set(namen.map(n => n.toLocaleLowerCase("de")));
+    const staedte = new Set(liste.map(k => (k.stadt || "").trim().toLocaleLowerCase("de")).filter(Boolean));
+    const kpis = neuesElement("div", "stats-kpis", "");
+    for (const [icon,zahl,titel] of [["🎸",konzerteNur.length,"Konzerte"],["🎪",festivals.length,"Festivals"],["🎤",unique.size,"Unterschiedliche Künstler"],["📍",staedte.size,"Besuchte Städte"]]) {
+      const kpi = neuesElement("div", "stats-kpi", "");
+      kpi.append(neuesElement("span", "kpi-icon", icon),neuesElement("strong", "", String(zahl)),neuesElement("small", "", titel));
+      kpis.appendChild(kpi);
+    }
+    body.appendChild(kpis);
+    const panels = neuesElement("div", "stats-panels", "");body.appendChild(panels);
+    const panel = (titel,untertitel,wide=false) => {
+      const box=neuesElement("section","stats-panel"+(wide?" stats-panel-wide":""),"");
+      box.append(neuesElement("h3","",titel),neuesElement("p","panel-description",untertitel));
+      panels.appendChild(box);return box;
+    };
+    const years = panel("📅 Konzerte pro Jahr","Konzerte und Festivals im Jahresvergleich.");
+    const counts = new Map();
+    for (const k of liste) { const y=(k.datum||"").slice(0,4);if(y)counts.set(y,(counts.get(y)||0)+1); }
+    const values=[...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+    if (!values.length) years.appendChild(neuesElement("p","stats-empty","Noch keine Einträge mit Datum vorhanden."));
+    const max = Math.max(1,...values.map(x=>x[1]));
+    for (const [year,n] of values) {
+      const row=neuesElement("div","stats-bar-row","");
+      const label=neuesElement("div","stats-bar-label","");
+      label.append(neuesElement("span","",year),neuesElement("strong","",String(n)));
+      const track=neuesElement("div","stats-track","");
+      const fill=neuesElement("div","stats-fill","");fill.style.width=(n/max*100)+"%";
+      track.appendChild(fill);row.append(label,track);years.appendChild(row);
+    }
+    const artists = panel("🎤 Meistgesehene Künstler","Gezählt werden Hauptacts und eingetragene Festivalbands.");
+    const artistCounts=new Map();
+    for (const n of namen) { const key=n.toLocaleLowerCase("de");const prev=artistCounts.get(key);artistCounts.set(key,{name:prev?.name||n,count:(prev?.count||0)+1}); }
+    const ranking=[...artistCounts.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"de")).slice(0,6);
+    if (!ranking.length) artists.appendChild(neuesElement("p","stats-empty","Noch keine Künstler eingetragen."));
+    for (const a of ranking) {
+      const row=neuesElement("div","stats-list-row","");row.append(neuesElement("span","",a.name),neuesElement("strong","",a.count+"×"));artists.appendChild(row);
+    }
+    const cities=panel("📍 Häufigste Städte","Wo ich meine Live-Momente erlebt habe.");
+    const cityCounts=new Map();
+    for(const k of liste) {const city=(k.stadt||"").trim();if(!city)continue;const key=city.toLocaleLowerCase("de");const old=cityCounts.get(key);cityCounts.set(key,{name:old?.name||city,count:(old?.count||0)+1});}
+    const cityRanking=[...cityCounts.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"de")).slice(0,6);
+    if(!cityRanking.length)cities.appendChild(neuesElement("p","stats-empty","Noch keine Städte eingetragen."));
+    for(const city of cityRanking){const row=neuesElement("div","stats-list-row","");row.append(neuesElement("span","",city.name),neuesElement("strong","",city.count+"×"));cities.appendChild(row);}
+    const summary=panel("⭐ Mein Konzertjahr","Zusätzliche Einblicke in die ausgewählten Erlebnisse.");
+    const rated=konzerteNur.filter(k=>Number(k.sterne)>0);
+    const avg=rated.length?(rated.reduce((a,k)=>a+Number(k.sterne),0)/rated.length).toFixed(1).replace(".",","):"–";
+    const first=[...liste].filter(k=>k.datum).sort((a,b)=>a.datum.localeCompare(b.datum))[0];
+    for(const [label,value] of [["Bewertete Konzerte",String(rated.length)],["Ø Setlist-Bewertung",avg+(rated.length?" / 5":"")],["Erster Eintrag",first?datumText(first.datum):"–"]]) {
+      const row=neuesElement("div","stats-list-row","");row.append(neuesElement("span","",label),neuesElement("strong","",value));summary.appendChild(row);
+    }
+    const timeline=panel("🗓️ Meine Konzert-Timeline","Die letzten Einträge, neueste zuerst.",true);
+    const latest=[...liste].filter(k=>k.datum).sort((a,b)=>b.datum.localeCompare(a.datum)).slice(0,8);
+    if(!latest.length)timeline.appendChild(neuesElement("p","stats-empty","Sobald Konzerte eingetragen sind, erscheint hier deine Timeline."));
+    for(const k of latest) {
+      const row=neuesElement("div","stats-timeline-item","");
+      row.appendChild(neuesElement("span","timeline-date",datumText(k.datum)));
+      knopf(row,(k.art==="festival"?"🎪 ":"🎸 ")+(k.band||"Ohne Namen")+(k.stadt?" · "+k.stadt:"")+" ↗","",()=>blaettern(konzerte.indexOf(k)+2));
+      timeline.appendChild(row);
+    }
+  }
+  auswahl.onchange=render;
+  render();
 }
 
 function seiteOeffnen(name) {
@@ -1105,22 +1495,87 @@ function seiteOeffnen(name) {
   if (name === "festivals") listenSeite("festival");
   if (name === "galerie") galerieSeite();
   if (name === "ueber") ueberSeite();
-  if (name === "statistiken") {
-    seiteKopf("Konzertstatistiken");
-    statsReihe();
-    jahrBereich();
-    zeitleiste();
-    knopf(startFlaeche, "📖 Zusammenfassung im Buch", "", () => blaettern(konzerte.length + 2));
-  }
+  if (name === "statistiken") statistikDashboard();
   if (design.footerAn) fussBauen();
   naviBauen();
   window.scrollTo(0, 0);
+}
+
+function highlightBereich() {
+  if (!konzerte.length) return;
+  // Höchste Bewertung; bei Gleichstand der jüngste Eintrag.
+  const k = [...konzerte].sort((a,b) => (b.sterne || 0) - (a.sterne || 0) || (b.datum || "").localeCompare(a.datum || ""))[0];
+  const kopf = neuesElement("div", "section-heading", "");
+  kopf.appendChild(neuesElement("h2", "", "🏆 Mein Konzert-Highlight"));
+  startFlaeche.appendChild(kopf);
+  const box = neuesElement("section", "feature-highlight", "");
+  const art = neuesElement("div", "feature-art", k.art === "festival" ? "🎪" : "🎸");
+  const foto = k.foto || (k.merch || [])[0];
+  if (foto) { art.textContent = ""; const img = document.createElement("img"); img.src = foto; img.alt = "Erinnerung an " + k.band; art.appendChild(img); }
+  const text = neuesElement("div", "feature-copy", "");
+  text.appendChild(neuesElement("div", "eyebrow", "A MOMENT TO REMEMBER"));
+  text.appendChild(neuesElement("h3", "", k.band || "Mein Highlight"));
+  text.appendChild(neuesElement("p", "", [datumText(k.datum), k.ort, k.stadt].filter(Boolean).join(" · ") + (k.sterne ? " · " + "★".repeat(k.sterne) : "")));
+  knopf(text, "Erinnerung ansehen ↗", "primaer", () => blaettern(konzerte.indexOf(k) + 2));
+  box.append(art,text); startFlaeche.appendChild(box);
+}
+function introBereich() {
+  const box = neuesElement("section", "intro-box", "");
+  box.appendChild(neuesElement("div", "eyebrow", "BEHIND THE GIG ARCHIVES"));
+  box.appendChild(neuesElement("h2", "", "Manche Konzerte dauern nur wenige Stunden."));
+  box.appendChild(neuesElement("p", "", "Ihre Erinnerungen bleiben ein Leben lang. Willkommen in meinem persönlichen Konzertarchiv. Ich bin " + (besitzer || "Jadebreaker") + " und sammle hier meine liebsten Live-Momente, Tickets und Festivalerlebnisse."));
+  knopf(box, "Mehr über mich →", "", () => seiteOeffnen("ueber"));
+  startFlaeche.appendChild(box);
+}
+
+function gastStartseite() {
+  const hero=neuesElement("section","guest-hero","");
+  const content=neuesElement("div","guest-hero-content","");
+  content.appendChild(neuesElement("div","eyebrow","THE GIG ARCHIVES · LIVE MUSIC MEMORIES"));
+  const h1=document.createElement("h1");
+  h1.append(document.createTextNode("Every Concert Has a "),neuesElement("em","","Story."));
+  content.appendChild(h1);
+  content.appendChild(neuesElement("p","","Willkommen bei The Gig Archives. Entdecke Konzertmomente, Festivalerlebnisse und Geschichten, die nach dem letzten Song weiterleben. Erstelle ein Konto, um deine eigene Konzertgeschichte festzuhalten."));
+  const actions=neuesElement("div","guest-actions","");
+  knopf(actions,"Kostenloses Konto erstellen","guest-primary",()=>authOpen("signup"));
+  knopf(actions,"Ich habe schon ein Konto","guest-secondary",()=>authOpen("login"));
+  content.appendChild(actions);hero.appendChild(content);startFlaeche.appendChild(hero);
+  const features=neuesElement("div","guest-features","");
+  for(const [icon,title,text] of [["🎟️","Konzerte festhalten","Bewahre Datum, Venue, Tour und Setlists deiner Konzertbesuche auf."],["📸","Erinnerungen sammeln","Ordne Tickets und Fotos deinen schönsten Live-Erlebnissen zu."],["📊","Deine Konzertgeschichte","Entdecke Statistiken, Jahresrückblicke und deine persönliche Timeline."]]) {
+    const card=neuesElement("article","guest-feature","");
+    card.append(neuesElement("span","",icon),neuesElement("h3","",title),neuesElement("p","",text));features.appendChild(card);
+  }
+  startFlaeche.appendChild(features);
+  const discover=neuesElement("section","guest-discover","");
+  discover.append(neuesElement("h2","","Entdecke das Konzertarchiv"),neuesElement("p","","Du kannst dir die vorhandenen Konzerte und Festivals ansehen. Zum Hinzufügen und Bearbeiten von Einträgen ist eine Anmeldung erforderlich."));
+  knopf(discover,"Konzerte ansehen →","",()=>seiteOeffnen("konzerte"));
+  startFlaeche.appendChild(discover);
+  if(design.footerAn) fussBauen();
+}
+function profilBereich() {
+  const card=neuesElement("section","profile-card","");
+  card.appendChild(neuesElement("h2","","👤 Dein Profil"));
+  card.appendChild(neuesElement("p","","Lege deinen Anzeigenamen für die Startseite fest. Dieser Name wird in dieser Vorschau nur in deinem Browser gespeichert."));
+  const form=neuesElement("div","profile-form","");
+  const input=document.createElement("input");input.type="text";input.maxLength=40;input.placeholder="Dein Anzeigename";input.value=profilName();input.setAttribute("aria-label","Dein Anzeigename");
+  form.appendChild(input);
+  knopf(form,"Namen speichern","",()=>{
+    if(anmeldungErforderlich())return;
+    const name=input.value.trim();
+    if(!name){alert("Bitte einen Namen eingeben.");return;}
+    localStorage.setItem(profilSchluessel(),name);
+    besitzer=name;localStorage.setItem("besitzer",name);
+    blaettern(0);
+  });
+  card.appendChild(form);startFlaeche.appendChild(card);
 }
 
 function moderneStart() {
   buch.hidden = true;
   startFlaeche.hidden = false;
   startFlaeche.textContent = "";
+  if (!istAngemeldet()) { gastStartseite();return; }
+  profilBereich();
   const erstes = konzerte.map((k) => k.datum).filter(Boolean).sort()[0];
   if (design.hero) {
     const aussen = neuesElement("section", "hero", "");
@@ -1135,15 +1590,8 @@ function moderneStart() {
     titel.appendChild(neuesElement("em", "", letztes));
     hero.append(neuesElement("div", "eyebrow", "LIVE MUSIC · MEMORIES · STORIES"), titel);
     const seit = erstes ? new Date(erstes + "T00:00").toLocaleDateString("de-DE", { day:"numeric", month:"long", year:"numeric" }) : "";
-    hero.appendChild(neuesElement("p", "", "Willkommen in " + (besitzer ? besitzer + (/s$/i.test(besitzer) ? "’" : "s") : "meinem") +
+    hero.appendChild(neuesElement("p", "", "Willkommen in " + ((profilName() || besitzer) ? (profilName() || besitzer) + (/s$/i.test(profilName() || besitzer) ? "’" : "s") : "meinem") +
       " Konzerttagebuch. Hier sammle ich Live-Momente, unvergessliche Festivals und Erinnerungen" + (seit ? " seit dem " + seit : "") + "."));
-    if (!besitzer) {
-      const feld = neuesElement("input", "", "");
-      feld.placeholder = "Dein Name";
-      feld.style.maxWidth = "240px";
-      hero.append(feld);
-      knopf(hero, "Speichern", "", () => { besitzer = feld.value.trim(); localStorage.setItem("besitzer", besitzer); naviBauen(); blaettern(0); });
-    }
     const zeile = neuesElement("div", "zeile", "");
     hero.appendChild(zeile);
     knopf(zeile, "Konzerte entdecken ↗", "primaer", () => design.seitenModus ? seiteOeffnen("konzerte") : blaettern(konzerte.length ? 2 : 1));
@@ -1151,21 +1599,33 @@ function moderneStart() {
     startFlaeche.appendChild(aussen);
   }
   if (design.stats) statsReihe();
+  ansicht = "start";
   if (design.letzte && konzerte.length) {
-    startFlaeche.appendChild(neuesElement("h2", "", "🔥 Meine letzten Konzertmomente"));
+    const kopf = neuesElement("div", "section-heading", "");
+    kopf.appendChild(neuesElement("h2", "", "🔥 Meine letzten Konzertmomente"));
+    knopf(kopf, "Alle Konzerte →", "", () => seiteOeffnen("konzerte"));
+    startFlaeche.appendChild(kopf);
     const raster = neuesElement("div", "karten", "");
     const neueste = [...konzerte].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 3);
     for (const k of neueste) raster.appendChild(karteFuer(k));
     startFlaeche.appendChild(raster);
   }
-  if (design.jahr) jahrBereich();
-  if (design.wand) wandBereich();
-  if (design.zeitleiste) zeitleiste();
+  highlightBereich();
+  if (design.wand) {
+    const kopf = neuesElement("div", "section-heading", "");
+    kopf.appendChild(neuesElement("h2", "", "📸 Through My Lens"));
+    knopf(kopf, "Alle Fotos ansehen →", "", () => seiteOeffnen("galerie"));
+    startFlaeche.appendChild(kopf);
+    wandBereich();
+  }
+  introBereich();
+  // Jahreszahlen und Timeline bleiben auf der Statistikseite.
   if (design.footerAn) fussBauen();
 
 }
 
 function startseite() {
+  if (!istAngemeldet()) return moderneStart();
   if (design.modernStart) return moderneStart();
   links.classList.add("mitte");
   rechts.classList.add("mitte");
@@ -1300,9 +1760,59 @@ function bandsVon(k) {
   return namen.map((n) => n.trim()).filter(Boolean);
 }
 
+
+function formularModernisieren() {
+  if (formular.dataset.modern === "1") return;
+  formular.dataset.modern = "1";
+  const abschnitte = [
+    ["🎟️ Grunddaten", "Die wichtigsten Angaben zu deinem Live-Erlebnis."],
+    ["🎤 Künstler & Musik", "Tour, Support, Setlist und besondere Songs."],
+    ["💜 Persönliche Erinnerungen", "Bewertung, Crew und dein persönlicher Rückblick."],
+    ["📸 Fotos & Dateien", "Tickets, Logos, Merch und Konzertaufnahmen."]
+  ];
+  const bereiche = abschnitte.map(([titel,info]) => {
+    const section = neuesElement("section", "editor-section", "");
+    section.appendChild(neuesElement("h3", "", titel));
+    section.appendChild(neuesElement("p", "section-note", info));
+    return section;
+  });
+  const feld = (id,bereich) => {
+    const el = formular.querySelector("#" + id);
+    if (!el) return;
+    const label = el.closest("label") || formular.querySelector('label[for="' + id + '"]');
+    const box = neuesElement("div", "editor-field", "");
+    if (label) {
+      if (label.contains(el)) box.appendChild(label);
+      else { box.appendChild(label);box.appendChild(el); }
+    } else box.appendChild(el);
+    if (box.firstElementChild?.classList.contains("upload")) box.classList.add("upload");
+    bereiche[bereich].appendChild(box);
+  };
+  const artBox = neuesElement("div", "editor-field", "");
+  artBox.appendChild(neuesElement("label", "", "Art des Eintrags"));
+  artBox.appendChild(artWahl);
+  bereiche[0].appendChild(artBox);
+  for (const id of ["datum","band","stadt","ort"]) feld(id,0);
+  const bisBox = neuesElement("div", "editor-field", ""); bisBox.appendChild(bisLabel);bereiche[0].appendChild(bisBox);
+  const tageBox = neuesElement("div", "editor-field", "");tageBox.appendChild(tageBereich);bereiche[1].appendChild(tageBox);
+  for (const id of ["tour","support","features","setlist","missed","best"]) feld(id,1);
+  for (const id of ["sterne","crew"]) feld(id,2);
+  for (const id of ["logo","foto","medien","merch"]) feld(id,3);
+  const speichernKnopf = formular.querySelector('[onclick="speichern()"]');
+  const fuss = neuesElement("div", "editor-footer", "");
+  const abbrechen = knopf(fuss, "Abbrechen", "", () => blaettern(0));
+  abbrechen.type = "button";
+  speichernKnopf.classList.add("editor-save");
+  fuss.appendChild(speichernKnopf);
+  formular.replaceChildren(...bereiche,fuss);
+}
+
 function neuesKonzert(k) {
+  if (anmeldungErforderlich()) return;
   bearbeitet = k || null;
   leeren();
+  formularModernisieren();
+  buch.classList.add("editor-modus");
   links.appendChild(neuesElement("h2", "", k ? "Eintrag bearbeiten" : "Neuer Eintrag"));
   links.appendChild(formular);
   artWahl.value = k?.art || "konzert";
@@ -1321,8 +1831,7 @@ function neuesKonzert(k) {
   document.getElementById("medien").value = "";
   formular.querySelectorAll("input[type=file]").forEach(dateiInfo);
   formular.querySelector('[onclick="speichern()"]').textContent = k ? "Änderungen speichern" : "Hinzufügen";
-  rechts.appendChild(neuesElement("p", "", "Fülle aus, was du weißt, und klicke unten auf den Knopf. Beim Bearbeiten ersetzen neu gewählte Bilder die alten."));
-  knopf(rechts, "Zurück zur Startseite", "menu", () => blaettern(0));
+
   umschlagen("vorwaerts");
 }
 
@@ -1420,6 +1929,7 @@ function konzert(k) {
   zeigeMedien(k);
   const aktionen = neuesElement("div", "aktionen", "");
   rechts.appendChild(aktionen);
+  if (istAngemeldet()) {
   knopf(aktionen, "Bearbeiten", "", () => neuesKonzert(k));
   knopf(aktionen, "Löschen", "", () => {
     if (confirm("Wirklich löschen?")) {
@@ -1429,6 +1939,7 @@ function konzert(k) {
       blaettern(1);
     }
   });
+  }
 }
 
 function zusammenfassung() {
@@ -1473,5 +1984,100 @@ function zusammenfassung() {
 designAnwenden();
 hintergrundLaden();
 blaettern(0);
+// SUPABASE AUTH: only public project URL + publishable/anon key. Never use service_role here.
+const SUPABASE_URL = ""; // e.g. https://your-project.supabase.co
+const SUPABASE_PUBLISHABLE_KEY = ""; // sb_publishable_... or legacy anon key
+let authClient = null;
+let authMode = "login";
+const DEMO_EMAIL = "demo@thegigarchives.test";
+const DEMO_PASSWORD = "GigDemo2026!";
+const authDialog = document.getElementById("authDialog");
+const authFeedback = document.getElementById("authFeedback");
+const authForm = document.getElementById("authForm");
+const accountActions = document.getElementById("accountActions");
+const accountStatus = document.getElementById("accountStatus");
+function authConfigured() { return /^https:\/\/[^/]+\.supabase\.co$/.test(SUPABASE_URL) && !!SUPABASE_PUBLISHABLE_KEY && !!window.supabase?.createClient; }
+function authInit() {
+  if (!authConfigured()) return;
+  authClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  authClient.auth.onAuthStateChange((_event,session) => authShowUser(session?.user));
+  authClient.auth.getUser().then(({data})=>authShowUser(data?.user)).catch(()=>{});
+}
+function authShowUser(user) {
+  if(demoSignedIn) return;
+  const changed = currentAuthUser?.id !== (user?.id || undefined);
+  currentAuthUser=user||null;
+  accountActions.textContent = "";
+  if (user) {
+    accountStatus.textContent = "Angemeldet: " + (user.email || "Benutzerkonto");
+    const logout = document.createElement("button"); logout.type="button";logout.textContent="Abmelden";
+    logout.onclick = async () => { const {error}=await authClient.auth.signOut({scope:"local"});if(error)alert(error.message); };
+    accountActions.appendChild(logout);
+  } else {
+    accountStatus.textContent = "Entdecke The Gig Archives";
+    for (const [label,mode] of [["Anmelden","login"],["Konto erstellen","signup"]]) {
+      const b=document.createElement("button");b.type="button";b.textContent=label;
+      if(mode==="signup")b.className="account-primary";
+      b.onclick=()=>authOpen(mode);accountActions.appendChild(b);
+    }
+  }
+  if(changed) ansichtAktualisieren();
+}
+function demoLogin() {
+  demoSignedIn=true;
+  accountActions.textContent="";
+  accountStatus.textContent="🧪 Demo-Modus: Testbesucher";
+  const logout=document.createElement("button");logout.type="button";logout.textContent="Demo verlassen";
+  logout.onclick=()=>{demoSignedIn=false;authShowUser(null);blaettern(0);};
+  accountActions.appendChild(logout);
+  ansichtAktualisieren();
+}
+function authOpen(mode) {
+  authMode=mode;
+  document.getElementById("authTitle").textContent=mode==="login"?"Willkommen zurück":"Konto erstellen";
+  document.getElementById("authDescription").textContent=mode==="login"?"Melde dich mit deiner E-Mail-Adresse an.":"Erstelle dein persönliches Konto bei The Gig Archives.";
+  document.getElementById("authRepeatLabel").hidden=mode!=="signup";
+  document.getElementById("authRepeat").hidden=mode!=="signup";
+  document.getElementById("authRepeat").required=mode==="signup";
+  document.getElementById("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
+  document.getElementById("authSubmit").textContent=mode==="login"?"Anmelden":"Konto erstellen";
+  document.getElementById("authSwitch").textContent=mode==="login"?"Noch kein Konto? Jetzt registrieren":"Bereits ein Konto? Jetzt anmelden";
+  authFeedback.textContent=authConfigured()?"":"Die Registrierung ist vorbereitet, aber noch nicht mit Supabase verbunden. Bitte zuerst Projekt-URL und Publishable Key im HTML-Code eintragen.";
+  authForm.reset();authDialog.showModal();
+}
+document.getElementById("fillDemo").onclick=()=>{
+  if(authDialog.open) authDialog.close();
+  authOpen("login");
+  document.getElementById("authEmail").value=DEMO_EMAIL;
+  document.getElementById("authPassword").value=DEMO_PASSWORD;
+};
+document.getElementById("openLogin").onclick=()=>authOpen("login");
+document.getElementById("openSignup").onclick=()=>authOpen("signup");
+document.getElementById("closeAuth").onclick=()=>authDialog.close();
+document.getElementById("authSwitch").onclick=()=>authOpen(authMode==="login"?"signup":"login");
+authForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
+  if(authMode==="login" && email===DEMO_EMAIL && password===DEMO_PASSWORD) {
+    demoLogin();authFeedback.textContent="Demo-Anmeldung erfolgreich. Dies ist kein echtes Benutzerkonto.";
+    setTimeout(()=>authDialog.close(),550);return;
+  }
+  if(!authClient){authFeedback.textContent="Echte Konten sind noch nicht aktiviert. Für die Vorschau kannst du den oben angegebenen Demo-Zugang nutzen.";return;}
+  if(authMode==="signup"&&password!==document.getElementById("authRepeat").value){authFeedback.textContent="Die Passwörter stimmen nicht überein.";return;}
+  const submit=document.getElementById("authSubmit");submit.disabled=true;authFeedback.textContent="Bitte einen Moment ...";
+  try {
+    const {data,error}=authMode==="signup"
+      ? await authClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}})
+      : await authClient.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(authMode==="signup"&&!data.session){authFeedback.textContent="Bitte bestätige deine E-Mail-Adresse über den Link in deinem Postfach.";}
+    else {authFeedback.textContent="Erfolgreich angemeldet.";setTimeout(()=>authDialog.close(),500);}
+  } catch(error){authFeedback.textContent=error.message||"Anmeldung fehlgeschlagen.";}
+  finally{submit.disabled=false;}
+});
+window.addEventListener("load",authInit);
+
+
 </script>
 </html>
