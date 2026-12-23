@@ -2019,42 +2019,16 @@ function geplanteSeite() {
     for(const v of ["", "Stehplatz", "Sitzplatz"])platz.add(new Option(v||"Bitte auswählen",v));
     if(record?.platz && !["Stehplatz","Sitzplatz"].includes(record.platz))platz.add(new Option(record.platz,record.platz));
     platz.value=record?.platz||"";platzWrap.appendChild(platz);f.appendChild(platzWrap);
-    const crewWrap=document.createElement("div");crewWrap.className="crew-multi-field";
-    const crewTitle=document.createElement("label");crewTitle.textContent="Meine Concert Crew";crewWrap.appendChild(crewTitle);
-    const crewMenu=document.createElement("details");crewMenu.className="crew-multi-menu";
-    const crewSummary=document.createElement("summary");crewSummary.textContent="Crew auswählen";crewMenu.appendChild(crewSummary);
-    const crewOptions=document.createElement("div");crewOptions.className="crew-multi-options";crewMenu.appendChild(crewOptions);
-    const names=new Set();
-    const splitCrew=v=>String(v||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
-    for(const k of konzerte)for(const n of splitCrew(k.crew))names.add(n);
-    for(const p of plaeneLaden())for(const n of splitCrew(p.crew))names.add(n);
-    const selected=new Set(splitCrew(record?.crew));
-    for(const n of selected)names.add(n);
-    function crewRefresh(){crewSummary.textContent=selected.size?[...selected].join(", "):"Keine Crew / allein";}
-    function crewAdd(name){
-      const row=document.createElement("label");row.className="crew-multi-option";
-      const check=document.createElement("input");check.type="checkbox";check.value=name;check.checked=selected.has(name);
-      check.onchange=()=>{if(check.checked)selected.add(name);else selected.delete(name);crewRefresh();};
-      const text=document.createElement("span");text.textContent=name;row.append(check,text);crewOptions.appendChild(row);
-    }
-    for(const n of [...names].sort((a,b)=>a.localeCompare(b,"de")))crewAdd(n);
-    const crewNew=document.createElement("input");crewNew.type="text";crewNew.placeholder="Neue Namen, durch Kommas getrennt";crewNew.className="crew-multi-new";
-    const crewAddButton=document.createElement("button");crewAddButton.type="button";crewAddButton.textContent="+ Hinzufügen";
-    crewAddButton.onclick=()=>{for(const n of splitCrew(crewNew.value)){if(!names.has(n)){names.add(n);crewAdd(n);}selected.add(n);}
-      for(const check of crewOptions.querySelectorAll('input[type="checkbox"]'))check.checked=selected.has(check.value);
-      crewNew.value="";crewRefresh();};
-    tgaAutocomplete(crewNew,"crew",true);
-    const crewSearch=document.createElement("input");crewSearch.type="search";crewSearch.placeholder="Vorhandene Crew suchen ...";crewSearch.className="crew-multi-new";
-    crewOptions.before(crewSearch);
-    crewSearch.oninput=()=>{const q=crewSearch.value.trim().toLocaleLowerCase("de");for(const row of crewOptions.children)row.hidden=!row.textContent.toLocaleLowerCase("de").includes(q);};
-    crewNew.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();crewAddButton.click();}};
-    crewMenu.append(crewNew,crewAddButton);crewWrap.appendChild(crewMenu);f.appendChild(crewWrap);crewRefresh();
+    // Gleiches Crew-Suchfeld wie im Konzert- und Festivalformular.
+    const crewInput=field("Meine Concert Crew","text",record?.crew);
+    crewInput.placeholder="Namen eingeben oder auswählen, mehrere durch Komma trennen";
+    tgaAutocomplete(crewInput,"crew",true);
     const sitz=field("Block / Reihe / Platz (optional)","text",record?.sitz);
     const label=document.createElement("label");label.textContent="Ticketstatus";const status=document.createElement("select");for(const t of ["Noch kein Ticket","Ticket gekauft","Auf Warteliste"])status.add(new Option(t,t));status.value=record?.ticket||"Noch kein Ticket";label.appendChild(status);f.appendChild(label);
     const row=neuesElement("div","planned-form-actions","");f.appendChild(row);
     const save=document.createElement("button");save.type="submit";save.className="primaer";save.textContent="Plan speichern";row.appendChild(save);
     const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Abbrechen";cancel.onclick=()=>{editor.textContent="";editing=null;};row.appendChild(cancel);
-    f.onsubmit=(ev)=>{ev.preventDefault();if(!istAngemeldet())return;const all=plaeneLaden();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),band:band.value.trim(),datum:date.value,stadt:city.value.trim(),ort:venue.value.trim(),notiz:note.value.trim(),ticket:status.value,anbieter:anbieter.value.trim(),preis:preis.value,platz:platz.value.trim(),sitz:sitz.value.trim(),crew:[...selected,...splitCrew(crewNew.value)].filter((v,i,a)=>a.indexOf(v)===i).join(", ")};if(!item.band||!item.datum)return;const ix=all.findIndex(x=>x.id===editing);if(ix>=0)all[ix]=item;else all.push(item);cloudSavePlans(all);editor.textContent="";editing=null;render();};
+    f.onsubmit=(ev)=>{ev.preventDefault();if(!istAngemeldet())return;const all=plaeneLaden();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),band:band.value.trim(),datum:date.value,stadt:city.value.trim(),ort:venue.value.trim(),notiz:note.value.trim(),ticket:status.value,anbieter:anbieter.value.trim(),preis:preis.value,platz:platz.value.trim(),sitz:sitz.value.trim(),crew:[...new Map(tgaSplitCrew(crewInput.value).map(v=>[v.toLocaleLowerCase("de"),v])).values()].join(", ")};if(!item.band||!item.datum)return;const ix=all.findIndex(x=>x.id===editing);if(ix>=0)all[ix]=item;else all.push(item);cloudSavePlans(all);editor.textContent="";editing=null;render();};
     editor.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   if(istAngemeldet())knopf(actions,"+ Konzert planen","primaer",()=>form());
