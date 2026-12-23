@@ -769,6 +769,31 @@ function zeigeMedien(k, neuLaden = () => blaettern(seite)) {
   }
 }
 
+// V32: Private Bilddateien im eigenen Storage-Ordner ablegen.
+async function tgaUploadImage(file){
+ if(!file)return null;
+ if(!currentAuthUser||!authClient)throw new Error("Bitte anmelden.");
+ if(file.size>50*1024*1024)throw new Error("Bild überschreitet 50 MB.");
+ const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp"})[file.type];
+ if(!ext)throw new Error("Nur JPG, PNG oder WebP erlaubt.");
+ const path=currentAuthUser.id+"/"+crypto.randomUUID()+"."+ext;
+ const {error}=await authClient.storage.from("concert-media").upload(path,file,{contentType:file.type,upsert:false});
+ if(error)throw new Error("Bild-Upload: "+error.message);
+ return path;
+}
+async function tgaSigned(path){if(!path||!authClient)return "";const {data,error}=await authClient.storage.from("concert-media").createSignedUrl(path,3600);if(error)throw error;return data?.signedUrl||"";}
+async function tgaResolveImages(k){
+ if(k.fotoPath)k.foto=await tgaSigned(k.fotoPath);
+ if(k.logoPath)k.logo=await tgaSigned(k.logoPath);
+ if(k.merchPaths?.length)k.merch=await Promise.all(k.merchPaths.map(tgaSigned));
+ return k;
+}
+async function tgaDeleteMedia(k){
+ const paths=[k.fotoPath,k.logoPath,...(k.merchPaths||[]),...(k.medien||[]).map(m=>m.path)].filter(Boolean);
+ if(!paths.length||!authClient)return;
+ const {error}=await authClient.storage.from("concert-media").remove(paths);
+ if(error)alert("Eintrag gelöscht, aber Cloud-Dateien konnten nicht vollständig entfernt werden: "+error.message);
+}
 let geplanterTransfer = null;
 async function speichern() {
   if (anmeldungErforderlich()) return;
@@ -795,10 +820,17 @@ async function speichern() {
         medien.push({id,video:datei.type.startsWith("video/")});
       }
     }
+    const fotoPath=datei?await tgaUploadImage(datei):null;
+    const logoPath=logoDatei?await tgaUploadImage(logoDatei):null;
+    const merchPaths=[];
+    for(const bild of document.getElementById("merch").files)merchPaths.push(await tgaUploadImage(bild));
     navigator.storage?.persist?.();   // Browser bitten, nichts aufzuräumen
     const neu = {
       medien: medien,
       merch: merch,
+      merchPaths,
+      fotoPath,
+      logoPath,
       logo: logoDatei ? await verkleinern(logoDatei, "image/png") : "",
       band: document.getElementById("band").value,
       datum: document.getElementById("datum").value,
@@ -821,10 +853,13 @@ async function speichern() {
       neu.foto = neu.foto || bearbeitet.foto;
       neu.medien = [...(bearbeitet.medien || []), ...medien];
       neu.logo = neu.logo || bearbeitet.logo;
-      if (!merch.length) neu.merch = bearbeitet.merch;
+      neu.logoPath = neu.logoPath || bearbeitet.logoPath;
+      neu.fotoPath = neu.fotoPath || bearbeitet.fotoPath;
+      if (!merch.length){neu.merch = bearbeitet.merch;neu.merchPaths=bearbeitet.merchPaths||[];}
     } else {
       stelle = konzerte.length;
     }
+    await tgaResolveImages(neu);
     const liste = [...konzerte];
     liste[stelle] = neu;
     if(currentAuthUser){
@@ -935,7 +970,7 @@ function openMemory(k){
 
  // Auch lokal in IndexedDB hinterlegte Foto- und Videodateien anzeigen.
  if(k.medien?.length){const box=neuesElement("section","wide","");box.appendChild(neuesElement("h3","","Weitere Fotos & Videos"));const wrap=neuesElement("div","mphotos","");box.appendChild(wrap);grid.appendChild(box);for(const m of k.medien){(m.path && authClient ? authClient.storage.from("concert-media").createSignedUrl(m.path,3600).then(({data,error})=>{if(error)throw error;return data?.signedUrl ? {signedUrl:data.signedUrl}:null;}) : medium("get",m.id)).then(file=>{if(!file||!wrap.isConnected)return;const url=file.signedUrl||URL.createObjectURL(file);const el=document.createElement(m.video?"video":"img");el.src=url;if(m.video)el.controls=true;else el.alt="Erinnerungsfoto";if(!file.signedUrl){el.addEventListener("error",()=>URL.revokeObjectURL(url),{once:true});d.addEventListener("close",()=>URL.revokeObjectURL(url),{once:true});}wrap.appendChild(el);}).catch(()=>{});}}
- const tools=neuesElement("footer","mtools","");d.appendChild(tools);const list=konzerte.filter(x=>x.art===k.art).sort((x,y)=>(y.datum||"").localeCompare(x.datum||""));const i=list.indexOf(k);if(i>0)knopf(tools,"← Vorherige","",()=>openMemory(list[i-1]));if(i>=0&&i<list.length-1)knopf(tools,"Nächste →","",()=>openMemory(list[i+1]));if(istAngemeldet()){knopf(tools,"Bearbeiten","",()=>{d.close();neuesKonzert(k);});knopf(tools,"Löschen","danger",async()=>{if(!confirm("Erinnerung wirklich löschen?"))return;const next=konzerte.filter(x=>x!==k);if(currentAuthUser&&!(await cloudSaveConcerts(next)))return;konzerte=next;d.close();ansichtAktualisieren();});}if(!d.open)d.showModal();
+ const tools=neuesElement("footer","mtools","");d.appendChild(tools);const list=konzerte.filter(x=>x.art===k.art).sort((x,y)=>(y.datum||"").localeCompare(x.datum||""));const i=list.indexOf(k);if(i>0)knopf(tools,"← Vorherige","",()=>openMemory(list[i-1]));if(i>=0&&i<list.length-1)knopf(tools,"Nächste →","",()=>openMemory(list[i+1]));if(istAngemeldet()){knopf(tools,"Bearbeiten","",()=>{d.close();neuesKonzert(k);});knopf(tools,"Löschen","danger",async()=>{if(!confirm("Erinnerung wirklich löschen?"))return;const next=konzerte.filter(x=>x!==k);if(currentAuthUser&&!(await cloudSaveConcerts(next)))return;konzerte=next;d.close();await tgaDeleteMedia(k);ansichtAktualisieren();});}if(!d.open)d.showModal();
 }
 
 function blaettern(ziel) {
@@ -2416,7 +2451,7 @@ async function cloudLoadForUser(user){
   ]);
   if(currentAuthUser?.id!==uid)return;
   if(c.error||p.error||d.error){alert("Cloud-Daten konnten nicht geladen werden. Bitte Verbindung und RLS prüfen.");return;}
-  konzerte=(c.data||[]).map(r=>({...r.data,_cloudId:r.id}));
+  konzerte=await Promise.all((c.data||[]).map(async r=>tgaResolveImages({...r.data,_cloudId:r.id})));
   cloudPlans=(p.data||[]).map(r=>({...r.data,id:r.id}));
   cloudBlocks=Array.isArray(d.data?.layout?.blocks)?d.data.layout.blocks:[];
   cloudColumns=[2,3,4].includes(d.data?.layout?.columns)?d.data.layout.columns:4;
