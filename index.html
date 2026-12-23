@@ -584,6 +584,7 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 #start .custom-card.resizing{outline:2px solid #b56cff;user-select:none;}
 #start .custom-card .block-drag-handle{cursor:grab;display:inline-flex;align-items:center;justify-content:center;font:700 13px Inter,system-ui,sans-serif;color:#d7adff;border:1px solid var(--linie);border-radius:8px;padding:6px 9px;margin:0 0 10px;user-select:none;}
 #start .custom-card .block-drag-handle:active{cursor:grabbing;}
+#authFeedback.auth-error{color:#ff7c91!important;background:rgba(210,48,78,.13);border:1px solid rgba(255,100,130,.4);border-radius:9px;padding:11px 13px;font-weight:600;line-height:1.5;}
 </style>
 
 <nav id="navi" hidden></nav>
@@ -2332,7 +2333,15 @@ function authShowUser(user) {
   currentAuthUser=user||null;
   accountActions.textContent = "";
   if (user) {
-    accountStatus.textContent = "Angemeldet: " + (user.email || "Benutzerkonto");
+    accountStatus.textContent = "Angemeldet: " + (user.user_metadata?.username || "Benutzerkonto");
+    if(authClient){
+      const uid=user.id;
+      authClient.from("profiles").select("username,display_name").eq("user_id",uid).maybeSingle().then(({data,error})=>{
+        if(currentAuthUser?.id!==uid)return;
+        const name=data?.username || data?.display_name || user.user_metadata?.username;
+        if(!error && name){accountStatus.textContent="Willkommen, "+name+"! 💜";}
+      });
+    }
     const logout = document.createElement("button"); logout.type="button";logout.textContent="Abmelden";
     logout.onclick = async () => { const {error}=await authClient.auth.signOut({scope:"local"});if(error)alert(error.message); };
     accountActions.appendChild(logout);
@@ -2364,7 +2373,7 @@ function authOpen(mode) {
   document.getElementById("authSubmit").textContent=mode==="login"?"Anmelden":"Konto erstellen";
   document.getElementById("authSwitch").textContent=mode==="login"?"Noch kein Konto? Jetzt registrieren":"Bereits ein Konto? Jetzt anmelden";
   authFeedback.textContent=authConfigured()?"":"Die Registrierung ist vorbereitet, aber noch nicht mit Supabase verbunden. Bitte zuerst Projekt-URL und Publishable Key im HTML-Code eintragen.";
-  authForm.reset();authDialog.showModal();
+  authFeedback.classList.remove("auth-error");authForm.reset();authDialog.showModal();
 }
 document.getElementById("openLogin").onclick=()=>authOpen("login");
 document.getElementById("openSignup").onclick=()=>authOpen("signup");
@@ -2391,7 +2400,7 @@ authForm.addEventListener("submit",async event=>{
     if(error)throw error;
     if(authMode==="signup"&&!data.session){authFeedback.textContent="Bitte bestätige deine E-Mail-Adresse über den Link in deinem Postfach.";}
     else {authFeedback.textContent="Erfolgreich angemeldet.";setTimeout(()=>authDialog.close(),500);}
-  } catch(error){authFeedback.textContent="Benutzername/E-Mail oder Passwort falsch. Falls du gesperrt bist, versuche es später erneut.";}
+  } catch(error){authFeedback.classList.add("auth-error");authFeedback.textContent="Benutzername/E-Mail oder Passwort falsch. Falls du gesperrt bist, versuche es später erneut.";}
   finally{submit.disabled=false;}
 });
 function openPasswordDialog(){document.getElementById("passwordFeedback").textContent="";document.getElementById("passwordDialog").showModal();}
