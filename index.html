@@ -663,6 +663,23 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 @media(max-width:800px){#start .custom-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#start .custom-home-grid .custom-card{grid-column:span 1!important}#start .custom-home-grid .custom-gallery-card{grid-column:span 2!important}}
 @media(max-width:560px){#start .custom-home-grid{grid-template-columns:1fr!important}#start .custom-home-grid .custom-card,#start .custom-home-grid .custom-gallery-card{grid-column:1/-1!important}#start .home-edit-toggle{margin-left:0}}
 
+
+/* V41 typography and statistics controls */
+#start .artist-appearances,#start .artist-appearances *{font-family:Inter,system-ui,sans-serif!important}
+#start .artist-appearances h3{font-size:20px!important;font-weight:750!important;line-height:1.35!important}
+#start .artist-appearances>p{font-size:14px!important;line-height:1.6!important}
+#start .artist-appearances input{font-size:14px!important;padding:10px 12px!important}
+#start .artist-appearance-card summary{font-size:14px!important;line-height:1.4!important}
+#start .artist-appearance-card summary strong{font-size:15px!important}
+#start .artist-appearance-card summary span{font-size:13px!important}
+#start .artist-appearance-breakdown,#start .artist-appearance-card li{font-size:13px!important}
+#start .timeline-sort{display:flex;align-items:center;gap:12px;margin:10px 0 16px;font:500 14px Inter,system-ui,sans-serif}
+#start .timeline-sort select{padding:9px 12px;border-radius:9px;border:1px solid var(--linie);background:var(--papier);color:var(--tinte);font:500 14px Inter,system-ui,sans-serif}
+#start .crew-member{border-bottom:1px solid var(--linie);padding:12px 0;font:400 14px Inter,system-ui,sans-serif}
+#start .crew-member summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer}
+#start .crew-member summary span{color:#c78eff}
+#start .crew-member ul{padding-left:20px;line-height:1.8;color:var(--tinte)}
+
 </style>
 
 <nav id="navi" hidden></nav>
@@ -1779,6 +1796,7 @@ function artistAuftrittePanel(ziel, eintraege) {
   suche.addEventListener('input',render);render();ziel.appendChild(section);
 }
 
+let timelineOrder = "desc";
 function statistikDashboard() {
   startFlaeche.appendChild(neuesElement("div", "eyebrow", "THE GIG ARCHIVES · LIVE IN NUMBERS"));
   startFlaeche.appendChild(neuesElement("h2", "", "Meine Konzertstatistiken"));
@@ -1850,14 +1868,42 @@ function statistikDashboard() {
     for(const [label,value] of [["Bewertete Konzerte",String(rated.length)],["Ø Setlist-Bewertung",avg+(rated.length?" / 5":"")],["Erster Eintrag",first?datumText(first.datum):"–"]]) {
       const row=neuesElement("div","stats-list-row","");row.append(neuesElement("span","",label),neuesElement("strong","",value));summary.appendChild(row);
     }
-    const timeline=panel("🗓️ Meine Konzert-Timeline","Die letzten Einträge, neueste zuerst.",true);
-    const latest=[...liste].filter(k=>k.datum).sort((a,b)=>b.datum.localeCompare(a.datum)).slice(0,8);
+    const timeline=panel("🗓️ Meine Konzert-Timeline","Deine Konzerte und Festivals nach Datum.",true);
+    const sortLabel=document.createElement("label");sortLabel.className="timeline-sort";sortLabel.textContent="Sortieren: ";
+    const sortSelect=document.createElement("select");sortSelect.setAttribute("aria-label","Timeline nach Datum sortieren");
+    sortSelect.add(new Option("Neueste zuerst","desc"));sortSelect.add(new Option("Älteste zuerst","asc"));
+    sortSelect.value=timelineOrder;sortSelect.onchange=()=>{timelineOrder=sortSelect.value;render();};
+    sortLabel.appendChild(sortSelect);timeline.appendChild(sortLabel);
+    const latest=[...liste].filter(k=>k.datum).sort((a,b)=>timelineOrder==="desc"?b.datum.localeCompare(a.datum):a.datum.localeCompare(b.datum));
     if(!latest.length)timeline.appendChild(neuesElement("p","stats-empty","Sobald Konzerte eingetragen sind, erscheint hier deine Timeline."));
     for(const k of latest) {
       const row=neuesElement("div","stats-timeline-item","");
       row.appendChild(neuesElement("span","timeline-date",datumText(k.datum)));
       knopf(row,(k.art==="festival"?"🎪 ":"🎸 ")+(k.band||"Ohne Namen")+(k.stadt?" · "+k.stadt:"")+" ↗","",()=>blaettern(konzerte.indexOf(k)+2));
       timeline.appendChild(row);
+    }
+    // Concert Crew: one count per person per event, with event drilldown.
+    const crewPanel=panel("👥 Meine Concert Crew","Mit wem warst du am häufigsten live unterwegs?",true);
+    const people=new Map();
+    for(const k of liste){
+      const unique=new Set(String(k.crew||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean));
+      for(const name of unique){
+        const key=name.toLocaleLowerCase("de");
+        if(!people.has(key))people.set(key,{name,events:[]});
+        people.get(key).events.push(k);
+      }
+    }
+    const members=[...people.values()].sort((a,b)=>b.events.length-a.events.length||a.name.localeCompare(b.name,"de"));
+    if(!members.length)crewPanel.appendChild(neuesElement("p","stats-empty","Noch keine Crew-Mitglieder eingetragen. Trage Namen im Feld My Concert Crew ein."));
+    for(const member of members){
+      const details=document.createElement("details");details.className="crew-member";
+      const sum=document.createElement("summary");sum.append(neuesElement("strong","",member.name),neuesElement("span","",member.events.length+"× gemeinsam live"));details.appendChild(sum);
+      const list=document.createElement("ul");
+      for(const k of [...member.events].sort((a,b)=>(b.datum||"").localeCompare(a.datum||""))){
+        const li=document.createElement("li");
+        li.textContent=[datumText(k.datum),k.band,k.stadt].filter(Boolean).join(" · ");list.appendChild(li);
+      }
+      details.appendChild(list);crewPanel.appendChild(details);
     }
   }
   auswahl.onchange=render;
