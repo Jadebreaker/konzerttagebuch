@@ -782,8 +782,18 @@ async function speichern() {
     const medien = [];
     for (const datei of document.getElementById("medien").files) {
       const id = crypto.randomUUID();
-      await medium("put", datei, id);
-      medien.push({ id: id, video: datei.type.startsWith("video/") });
+      if(currentAuthUser && authClient){
+        if(datei.size > 50*1024*1024)throw new Error("Datei größer als 50 MB: "+datei.name);
+        if(!["image/jpeg","image/png","image/webp","video/mp4"].includes(datei.type))throw new Error("Dateityp nicht erlaubt: "+datei.name);
+        const ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4"})[datei.type];
+        const path=currentAuthUser.id+"/"+id+"."+ext;
+        const {error}=await authClient.storage.from("concert-media").upload(path,datei,{contentType:datei.type,upsert:false});
+        if(error)throw new Error("Supabase Storage: "+error.message);
+        medien.push({id, path, video:datei.type.startsWith("video/")});
+      }else{
+        await medium("put",datei,id);
+        medien.push({id,video:datei.type.startsWith("video/")});
+      }
     }
     navigator.storage?.persist?.();   // Browser bitten, nichts aufzuräumen
     const neu = {
@@ -924,7 +934,7 @@ function openMemory(k){
  const photos=[k.foto,...(k.merch||[])].filter(Boolean);if(photos.length){const box=neuesElement("section","wide","");box.appendChild(neuesElement("h3","","Fotos & Erinnerungsstücke"));const wrap=neuesElement("div","mphotos","");photos.forEach(src=>{const im=document.createElement("img");im.src=src;im.alt="Erinnerungsfoto";im.loading="lazy";wrap.appendChild(im);});box.appendChild(wrap);grid.appendChild(box);}
 
  // Auch lokal in IndexedDB hinterlegte Foto- und Videodateien anzeigen.
- if(k.medien?.length){const box=neuesElement("section","wide","");box.appendChild(neuesElement("h3","","Weitere Fotos & Videos"));const wrap=neuesElement("div","mphotos","");box.appendChild(wrap);grid.appendChild(box);for(const m of k.medien){medium("get",m.id).then(file=>{if(!file||!wrap.isConnected)return;const url=URL.createObjectURL(file);const el=document.createElement(m.video?"video":"img");el.src=url;if(m.video)el.controls=true;else el.alt="Erinnerungsfoto";el.addEventListener("error",()=>URL.revokeObjectURL(url),{once:true});wrap.appendChild(el);d.addEventListener("close",()=>URL.revokeObjectURL(url),{once:true});}).catch(()=>{});}}
+ if(k.medien?.length){const box=neuesElement("section","wide","");box.appendChild(neuesElement("h3","","Weitere Fotos & Videos"));const wrap=neuesElement("div","mphotos","");box.appendChild(wrap);grid.appendChild(box);for(const m of k.medien){(m.path && authClient ? authClient.storage.from("concert-media").createSignedUrl(m.path,3600).then(({data,error})=>{if(error)throw error;return data?.signedUrl ? {signedUrl:data.signedUrl}:null;}) : medium("get",m.id)).then(file=>{if(!file||!wrap.isConnected)return;const url=file.signedUrl||URL.createObjectURL(file);const el=document.createElement(m.video?"video":"img");el.src=url;if(m.video)el.controls=true;else el.alt="Erinnerungsfoto";if(!file.signedUrl){el.addEventListener("error",()=>URL.revokeObjectURL(url),{once:true});d.addEventListener("close",()=>URL.revokeObjectURL(url),{once:true});}wrap.appendChild(el);}).catch(()=>{});}}
  const tools=neuesElement("footer","mtools","");d.appendChild(tools);const list=konzerte.filter(x=>x.art===k.art).sort((x,y)=>(y.datum||"").localeCompare(x.datum||""));const i=list.indexOf(k);if(i>0)knopf(tools,"← Vorherige","",()=>openMemory(list[i-1]));if(i>=0&&i<list.length-1)knopf(tools,"Nächste →","",()=>openMemory(list[i+1]));if(istAngemeldet()){knopf(tools,"Bearbeiten","",()=>{d.close();neuesKonzert(k);});knopf(tools,"Löschen","danger",async()=>{if(!confirm("Erinnerung wirklich löschen?"))return;const next=konzerte.filter(x=>x!==k);if(currentAuthUser&&!(await cloudSaveConcerts(next)))return;konzerte=next;d.close();ansichtAktualisieren();});}if(!d.open)d.showModal();
 }
 
