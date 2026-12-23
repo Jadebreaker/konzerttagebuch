@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"></head>
+<html lang="de"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><style>
+.tga-camera-btn,.tga-ticket-crop button{font:600 13px Inter,system-ui,sans-serif;background:#42275d;color:#fff;border:1px solid #a55aff;border-radius:9px;padding:9px 12px;cursor:pointer;margin:5px 0}
+.tga-ticket-actions small{display:block;color:#b9a9ce;font:12px Inter,system-ui,sans-serif}
+.tga-ticket-crop{grid-column:1/-1;background:#211a2d;border:1px solid #674482;border-radius:14px;padding:16px;font:14px Inter,system-ui,sans-serif;color:#fff}
+.tga-ticket-stage{position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none}
+.tga-ticket-stage img{display:block;max-width:100%;max-height:55vh;object-fit:contain}
+.tga-ticket-frame{position:absolute;border:2px solid #c780ff;box-shadow:0 0 0 9999px #0008;cursor:move;touch-action:none;box-sizing:border-box}
+.tga-ticket-controls{display:flex;gap:18px;flex-wrap:wrap}.tga-ticket-controls label{display:flex;gap:8px;align-items:center}
+.tga-ticket-photo{display:block;max-width:100%;max-height:550px;object-fit:contain;border-radius:12px;margin-top:10px}
+</style>
+</head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Gig Archives | Jadebreakers Konzerttagebuch</title>
@@ -670,10 +680,13 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
   <input id="crew" placeholder="My Concert Crew">
   <input id="missed" placeholder="I missed this song">
   <input id="best" placeholder="Best song of the evening">
-  <label>Eigenes Logo (freiwillig) <input id="logo" type="file" accept="image/*"></label>
-  <label>Fotos und Videos vom Konzert <input id="medien" type="file" accept="image/*,video/*" multiple></label>
-  <label>Konzertkarte <input id="foto" type="file" accept="image/*"></label>
-  <label>Merch-Bilder <input id="merch" type="file" accept="image/*" multiple></label>
+  <label>Eigenes Logo (freiwillig) <input id="logo" type="file" accept="image/*"> <button type="button" class="tga-camera-btn" onclick="document.getElementById('logoCamera').click()">📷 Jetzt fotografieren</button><input id="logoCamera" type="file" accept="image/*" capture="environment" hidden onchange="tgaCameraPicked('logo',this)" /></label>
+  <label>Fotos und Videos vom Konzert <input id="medien" type="file" accept="image/*,video/*" multiple> <button type="button" class="tga-camera-btn" onclick="document.getElementById('medienCamera').click()">📷 Jetzt fotografieren</button><input id="medienCamera" type="file" accept="image/*" capture="environment" hidden onchange="tgaCameraPicked('medien',this)" /></label>
+  <label>Konzertkarte <input id="foto" type="file" accept="image/*"> <button type="button" class="tga-camera-btn" onclick="document.getElementById('fotoCamera').click()">📷 Jetzt fotografieren</button><input id="fotoCamera" type="file" accept="image/*" capture="environment" hidden onchange="tgaCameraPicked('foto',this)" /></label>
+  <label>Ticketfoto (privat) <input id="ticketBild" type="file" accept="image/*" onchange="tgaTicketSelected(this)"></label>
+  <div class="tga-ticket-actions"><button type="button" class="tga-camera-btn" onclick="document.getElementById('ticketCamera').click()">📷 Ticket fotografieren</button><input id="ticketCamera" type="file" accept="image/*" capture="environment" hidden onchange="tgaTicketSelected(this)"><small>Das Ticket vor dem Speichern zuschneiden. QR-Code vollständig erhalten.</small></div>
+  <div id="ticketCropPanel" class="tga-ticket-crop" hidden><strong>Ticket zuschneiden</strong><p>Rahmen verschieben und Größe anpassen. Die Vorschau zeigt den gespeicherten Ausschnitt.</p><div class="tga-ticket-stage"><img id="ticketCropImage" alt="Ticketvorschau"><div id="ticketCropFrame" class="tga-ticket-frame"></div></div><div class="tga-ticket-controls"><label>Breite <input id="ticketCropWidth" type="range" min="20" max="100" value="80" oninput="tgaCropUpdate()"></label><label>Höhe <input id="ticketCropHeight" type="range" min="15" max="100" value="85" oninput="tgaCropUpdate()"></label></div><button type="button" onclick="tgaTicketCropConfirm()">✓ Ausschnitt übernehmen</button><button type="button" onclick="tgaTicketCropReset()">Original behalten</button><span id="ticketCropStatus" aria-live="polite"></span></div>
+  <label>Merch-Bilder <input id="merch" type="file" accept="image/*" multiple> <button type="button" class="tga-camera-btn" onclick="document.getElementById('merchCamera').click()">📷 Jetzt fotografieren</button><input id="merchCamera" type="file" accept="image/*" capture="environment" hidden onchange="tgaCameraPicked('merch',this)" /></label>
   <button onclick="speichern()">Hinzufügen</button>
 </div>
 
@@ -795,6 +808,16 @@ async function tgaDeleteMedia(k){
  if(error)alert("Eintrag gelöscht, aber Cloud-Dateien konnten nicht vollständig entfernt werden: "+error.message);
 }
 let geplanterTransfer = null;
+
+let tgaTicketOriginal=null,tgaTicketPrepared=null,tgaTicketUrl=null;
+function tgaCameraPicked(id,input){const target=document.getElementById(id);if(!input.files?.length||!target)return;const dt=new DataTransfer();for(const f of input.files)dt.items.add(f);target.files=dt.files;target.dispatchEvent(new Event('change',{bubbles:true}));}
+function tgaTicketSelected(input){const f=input.files?.[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Bitte ein Bild auswählen.');return;}tgaTicketOriginal=f;tgaTicketPrepared=null;const panel=document.getElementById('ticketCropPanel'),img=document.getElementById('ticketCropImage');if(tgaTicketUrl)URL.revokeObjectURL(tgaTicketUrl);tgaTicketUrl=URL.createObjectURL(f);img.onload=()=>{panel.hidden=false;tgaCropUpdate();};img.src=tgaTicketUrl;}
+function tgaCropUpdate(){const img=document.getElementById('ticketCropImage'),frame=document.getElementById('ticketCropFrame');if(!img?.clientWidth)return;const w=Number(document.getElementById('ticketCropWidth').value),h=Number(document.getElementById('ticketCropHeight').value);const prevX=Number(frame.dataset.x??(100-w)/2),prevY=Number(frame.dataset.y??(100-h)/2);const x=Math.max(0,Math.min(100-w,prevX)),y=Math.max(0,Math.min(100-h,prevY));Object.assign(frame.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});frame.dataset.x=x;frame.dataset.y=y;}
+function tgaCropDrag(e){const frame=document.getElementById('ticketCropFrame'),stage=frame?.parentElement;if(!frame||!stage||document.getElementById('ticketCropPanel').hidden)return;e.preventDefault();frame.setPointerCapture(e.pointerId);const rect=stage.getBoundingClientRect(),w=Number(document.getElementById('ticketCropWidth').value),h=Number(document.getElementById('ticketCropHeight').value);const move=ev=>{frame.dataset.x=Math.max(0,Math.min(100-w,(ev.clientX-rect.left)/rect.width*100-w/2));frame.dataset.y=Math.max(0,Math.min(100-h,(ev.clientY-rect.top)/rect.height*100-h/2));tgaCropUpdate();};move(e);frame.onpointermove=move;frame.onpointerup=()=>{frame.onpointermove=null;};}
+async function tgaTicketCropConfirm(){if(!tgaTicketOriginal)return;const img=document.getElementById('ticketCropImage'),frame=document.getElementById('ticketCropFrame');const x=Number(frame.dataset.x)/100,y=Number(frame.dataset.y)/100,w=Number(document.getElementById('ticketCropWidth').value)/100,h=Number(document.getElementById('ticketCropHeight').value)/100;const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*w));canvas.height=Math.max(1,Math.round(img.naturalHeight*h));canvas.getContext('2d').drawImage(img,img.naturalWidth*x,img.naturalHeight*y,canvas.width,canvas.height,0,0,canvas.width,canvas.height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));if(!blob){alert('Zuschnitt fehlgeschlagen.');return;}tgaTicketPrepared=new File([blob],'ticket-crop.jpg',{type:'image/jpeg'});document.getElementById('ticketCropStatus').textContent='Ausschnitt übernommen. Bitte prüfen, dass QR-Code und Ticketnummer vollständig sichtbar sind.';}
+function tgaTicketCropReset(){tgaTicketPrepared=tgaTicketOriginal;document.getElementById('ticketCropStatus').textContent='Originalbild wird gespeichert.';}
+document.addEventListener('pointerdown',e=>{if(e.target?.id==='ticketCropFrame')tgaCropDrag(e);});
+
 async function speichern() {
   if (anmeldungErforderlich()) return;
   try {
@@ -820,6 +843,7 @@ async function speichern() {
         medien.push({id,video:datei.type.startsWith("video/")});
       }
     }
+    const ticketBildPath=tgaTicketOriginal?await tgaUploadImage(tgaTicketPrepared||tgaTicketOriginal):null;
     const fotoPath=datei?await tgaUploadImage(datei):null;
     const logoPath=logoDatei?await tgaUploadImage(logoDatei):null;
     const merchPaths=[];
@@ -830,6 +854,7 @@ async function speichern() {
       merch: merch,
       merchPaths,
       fotoPath,
+      ticketBildPath,
       logoPath,
       logo: logoDatei ? await verkleinern(logoDatei, "image/png") : "",
       band: document.getElementById("band").value,
@@ -855,6 +880,7 @@ async function speichern() {
       neu.logo = neu.logo || bearbeitet.logo;
       neu.logoPath = neu.logoPath || bearbeitet.logoPath;
       neu.fotoPath = neu.fotoPath || bearbeitet.fotoPath;
+      neu.ticketBildPath = neu.ticketBildPath || bearbeitet.ticketBildPath;
       if (!merch.length){neu.merch = bearbeitet.merch;neu.merchPaths=bearbeitet.merchPaths||[];}
     } else {
       stelle = konzerte.length;
@@ -871,8 +897,8 @@ async function speichern() {
       cloudSavePlans(plaeneLaden().filter(p=>p.id!==geplanterTransfer));
       geplanterTransfer=null;
     }
-    bearbeitet = null;
-    for (const id of ["datum","band","tour","stadt","ort","support","features","setlist","crew","missed","best","ticketAnbieter","ticketPreis","ticketPlatz","ticketSitz","foto","merch","logo","medien"]) {
+    bearbeitet = null; tgaTicketOriginal=null;tgaTicketPrepared=null;document.getElementById("ticketCropPanel").hidden=true;
+    for (const id of ["datum","band","tour","stadt","ort","support","features","setlist","crew","missed","best","ticketAnbieter","ticketPreis","ticketPlatz","ticketSitz","foto","merch","logo","medien","ticketBild","ticketCamera"]) {
       document.getElementById(id).value = "";
     }
     document.getElementById("sterne").value = "0";
@@ -961,6 +987,7 @@ function openMemory(k){
  for(const [label,val] of [["Bewertung",k.sterne&&"★".repeat(Number(k.sterne))],["Crew",k.crew],["Features",k.features],["Lieblingssong",k.best],["Vermisster Song",k.missed],["Setlist",k.setlist]])row(b,label,val);
  if(k.tage?.length){const days=neuesElement("section","wide","");days.appendChild(neuesElement("h3","","Festivaltage & Bands"));k.tage.forEach((t,i)=>row(days,t.datum?datumText(t.datum):"Tag "+(i+1),t.bands));grid.appendChild(days);}
 
+ if(k.ticketBildPath){const ticketSection=neuesElement('section','wide','');ticketSection.appendChild(neuesElement('h3','','🎟️ Ticketfoto'));const ticketImg=document.createElement('img');ticketImg.className='tga-ticket-photo';ticketImg.alt='Privates Ticketfoto';ticketSection.appendChild(ticketImg);grid.appendChild(ticketSection);tgaSigned(k.ticketBildPath).then(url=>{if(url&&ticketImg.isConnected)ticketImg.src=url;}).catch(()=>{});}
  // Logo: eigenes Bild bevorzugen, ansonsten vorhandenen TheAudioDB-Abruf verwenden.
  const logoBox=neuesElement("div","mlogo","");hero.appendChild(logoBox);
  const setLogo=(url)=>{if(!url||!logoBox.isConnected)return;logoBox.replaceChildren();const img=document.createElement("img");img.src=url;img.alt="Künstlerlogo";img.onerror=()=>logoBox.replaceChildren();logoBox.appendChild(img);};
