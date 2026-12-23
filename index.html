@@ -872,6 +872,7 @@ document.addEventListener('pointerdown',e=>{if(e.target?.id==='ticketCropFrame')
 
 async function speichern() {
   if (anmeldungErforderlich()) return;
+  if (!festivalDatumPruefen()) return;
   try {
     const datei = document.getElementById("foto").files[0];
     const logoDatei = document.getElementById("logo").files[0];
@@ -1048,7 +1049,7 @@ function tgaZoomBild(img){
 
 function openMemory(k){
  if(!k)return;const d=document.getElementById("memoryDialog");d.replaceChildren();
- const hero=neuesElement("header","mhead","");knopf(hero,"✕ Schließen","mclose",()=>d.close());hero.appendChild(neuesElement("div","mtag",k.art==="festival"?"FESTIVAL":"KONZERT"));hero.appendChild(neuesElement("h2","",k.band||"Ohne Namen"));hero.appendChild(neuesElement("div","",[datumText(k.datum),k.ort,k.stadt].filter(Boolean).join(" · ")));d.appendChild(hero);
+ const hero=neuesElement("header","mhead","");knopf(hero,"✕ Schließen","mclose",()=>d.close());hero.appendChild(neuesElement("div","mtag",k.art==="festival"?"FESTIVAL":"KONZERT"));hero.appendChild(neuesElement("h2","",k.band||"Ohne Namen"));hero.appendChild(neuesElement("div","",[k.art==="festival" && k.bis ? datumText(k.datum)+" – "+datumText(k.bis) : datumText(k.datum),k.ort,k.stadt].filter(Boolean).join(" · ")));d.appendChild(hero);
  const grid=neuesElement("div","mgrid","");d.appendChild(grid);const a=neuesElement("section","","");a.appendChild(neuesElement("h3","","Eventdetails"));grid.appendChild(a);const b=neuesElement("section","","");b.appendChild(neuesElement("h3","","Meine Erinnerungen"));grid.appendChild(b);
  function row(box,key,value){if(value===undefined||value===null||value==="")return;const r=neuesElement("div","mrow","");r.appendChild(neuesElement("strong","",key));r.appendChild(neuesElement("span","",String(value)));box.appendChild(r);}
  for(const [label,val] of [["Datum",datumText(k.datum)],["Bis",k.bis&&datumText(k.bis)],["Tour",k.tour],["Stadt",k.stadt],["Venue",k.ort],["Support",k.support],["Ticketanbieter",k.ticketAnbieter],["Ticketpreis",k.ticketPreis],["Ticketplatz",k.ticketPlatz]])row(a,label,val);
@@ -1919,7 +1920,7 @@ function alsBesuchtUebernehmen(plan) {
   if(!istAngemeldet())return;
   neuesKonzert();
   geplanterTransfer=plan.id;
-  for(const [id,value] of Object.entries({band:plan.band,datum:plan.datum,stadt:plan.stadt,ort:plan.ort,ticketAnbieter:plan.anbieter,ticketPreis:plan.preis,ticketPlatz:plan.platz,ticketSitz:plan.sitz})) {
+  for(const [id,value] of Object.entries({band:plan.band,datum:plan.datum,stadt:plan.stadt,ort:plan.ort,ticketAnbieter:plan.anbieter,ticketPreis:plan.preis,ticketPlatz:plan.platz,ticketSitz:plan.sitz,crew:plan.crew})) {
     const el=document.getElementById(id);if(el)el.value=value||"";
   }
 }
@@ -1944,12 +1945,26 @@ function geplanteSeite() {
     const anbieter=field("Ticketanbieter","text",record?.anbieter);
     const preis=field("Ticketpreis (€)","number",record?.preis);preis.min="0";preis.step="0.01";
     const platz=field("Sitz- oder Stehplatz","text",record?.platz);
-    const sitz=field("Block / Reihe / Platz","text",record?.sitz);
+    const crewWrap=document.createElement("label");crewWrap.textContent="Meine Concert Crew";
+    const crew=document.createElement("select");crew.setAttribute("aria-label","Concert Crew auswählen");
+    const names=new Set();
+    for(const k of konzerte) for(const n of String(k.crew||"").split(/[,;\n]/).map(v=>v.trim()).filter(Boolean)) names.add(n);
+    for(const p of plaeneLaden()) for(const n of String(p.crew||"").split(/[,;\n]/).map(v=>v.trim()).filter(Boolean)) names.add(n);
+    const current=String(record?.crew||"").trim();if(current)names.add(current);
+    crew.add(new Option("Keine Crew / allein", ""));
+    for(const n of [...names].sort((a,b)=>a.localeCompare(b,"de")))crew.add(new Option(n,n));
+    crew.add(new Option("+ Neue Crew eintragen ...","__new__"));
+    crew.value=current||"";
+    const crewCustom=document.createElement("input");crewCustom.type="text";crewCustom.placeholder="Namen durch Kommas trennen";
+    crewCustom.hidden=true;crewCustom.style.marginTop="8px";
+    crew.onchange=()=>{crewCustom.hidden=crew.value!=="__new__";if(!crewCustom.hidden)crewCustom.focus();};
+    crewWrap.append(crew,crewCustom);f.appendChild(crewWrap);
+    const sitz=field("Block / Reihe / Platz (optional)","text",record?.sitz);
     const label=document.createElement("label");label.textContent="Ticketstatus";const status=document.createElement("select");for(const t of ["Noch kein Ticket","Ticket gekauft","Auf Warteliste"])status.add(new Option(t,t));status.value=record?.ticket||"Noch kein Ticket";label.appendChild(status);f.appendChild(label);
     const row=neuesElement("div","planned-form-actions","");f.appendChild(row);
     const save=document.createElement("button");save.type="submit";save.className="primaer";save.textContent="Plan speichern";row.appendChild(save);
     const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Abbrechen";cancel.onclick=()=>{editor.textContent="";editing=null;};row.appendChild(cancel);
-    f.onsubmit=(ev)=>{ev.preventDefault();if(!istAngemeldet())return;const all=plaeneLaden();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),band:band.value.trim(),datum:date.value,stadt:city.value.trim(),ort:venue.value.trim(),notiz:note.value.trim(),ticket:status.value,anbieter:anbieter.value.trim(),preis:preis.value,platz:platz.value.trim(),sitz:sitz.value.trim()};if(!item.band||!item.datum)return;const ix=all.findIndex(x=>x.id===editing);if(ix>=0)all[ix]=item;else all.push(item);cloudSavePlans(all);editor.textContent="";editing=null;render();};
+    f.onsubmit=(ev)=>{ev.preventDefault();if(!istAngemeldet())return;const all=plaeneLaden();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),band:band.value.trim(),datum:date.value,stadt:city.value.trim(),ort:venue.value.trim(),notiz:note.value.trim(),ticket:status.value,anbieter:anbieter.value.trim(),preis:preis.value,platz:platz.value.trim(),sitz:sitz.value.trim(),crew:(crew.value==="__new__"?crewCustom.value:crew.value).trim()};if(!item.band||!item.datum)return;const ix=all.findIndex(x=>x.id===editing);if(ix>=0)all[ix]=item;else all.push(item);cloudSavePlans(all);editor.textContent="";editing=null;render();};
     editor.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   if(istAngemeldet())knopf(actions,"+ Konzert planen","primaer",()=>form());
@@ -1958,7 +1973,7 @@ function geplanteSeite() {
     for(const x of all){const card=neuesElement("article","planned-card","");grid.appendChild(card);
       card.appendChild(neuesElement("div","planned-date",x.datum?datumText(x.datum):"Termin offen"));card.appendChild(neuesElement("h3","",x.band||"Konzert"));
       card.appendChild(neuesElement("p","",[x.ort,x.stadt].filter(Boolean).join(" · ")||"Ort noch offen"));
-      card.appendChild(neuesElement("span","planned-ticket",x.ticket||"Noch kein Ticket"));if(x.notiz)card.appendChild(neuesElement("p","planned-note",x.notiz));
+      card.appendChild(neuesElement("span","planned-ticket",x.ticket||"Noch kein Ticket"));if(x.crew)card.appendChild(neuesElement("p","planned-note","👥 Concert Crew: "+x.crew));if(x.notiz)card.appendChild(neuesElement("p","planned-note",x.notiz));
       if(istAngemeldet()){const buttons=neuesElement("div","planned-card-actions","");card.appendChild(buttons);knopf(buttons,"Als besucht markieren","primaer",()=>alsBesuchtUebernehmen(x));knopf(buttons,"Bearbeiten","",()=>form(x));knopf(buttons,"Entfernen","",()=>{if(!confirm("Diesen geplanten Konzerttermin entfernen?"))return;cloudSavePlans(plaeneLaden().filter(y=>y.id!==x.id));render();});}
     }
   }
@@ -2285,6 +2300,7 @@ const bisFeld = document.createElement("input");
 bisFeld.type = "date";
 bisLabel.appendChild(bisFeld);
 formular.querySelector("#datum").parentElement.after(bisLabel);
+const vonFeld = formular.querySelector("#datum");
 
 const tageBereich = neuesElement("div", "nur-festival", "");
 const tageListe = neuesElement("div", "", "");
@@ -2297,13 +2313,36 @@ function tagHinzufuegen(tag = {}) {
   const datum = document.createElement("input");
   datum.type = "date";
   datum.value = tag.datum || "";
+  datum.classList.add("festival-day-date");
   const bands = document.createElement("textarea");
   bands.placeholder = "Bands an diesem Tag, eine pro Zeile";
   bands.value = tag.bands || "";
   block.append(datum, bands);
   knopf(block, "Tag entfernen", "", () => block.remove());
   tageListe.appendChild(block);
+  festivalDatumsgrenzen();
 }
+
+function festivalDatumsgrenzen() {
+  const von=vonFeld.value, bis=bisFeld.value;
+  bisFeld.min=von||"";
+  for(const input of tageListe.querySelectorAll(".festival-day-date")) {
+    input.min=von||"";
+    input.max=(bis && (!von || bis>=von))?bis:"";
+  }
+}
+function festivalDatumPruefen() {
+  if(artWahl.value!=="festival")return true;
+  const von=vonFeld.value, bis=bisFeld.value;
+  if(!von||!bis){alert("Bitte Beginn und Ende des Festivals eintragen.");return false;}
+  if(bis<von){alert("Das Enddatum darf nicht vor dem Startdatum liegen.");bisFeld.focus();return false;}
+  for(const input of tageListe.querySelectorAll(".festival-day-date")) {
+    if(!input.value||input.value<von||input.value>bis){alert("Jeder Festivaltag muss zwischen dem Start- und Enddatum liegen.");input.focus();return false;}
+  }
+  return true;
+}
+vonFeld.addEventListener("change",festivalDatumsgrenzen);
+bisFeld.addEventListener("change",festivalDatumsgrenzen);
 
 function tageLesen() {
   return [...tageListe.children]
@@ -2401,6 +2440,7 @@ function neuesKonzert(k) {
   bisFeld.value = k?.bis || "";
   tageListe.textContent = "";
   (k?.tage?.length ? k.tage : [{}]).forEach(tagHinzufuegen);
+  festivalDatumsgrenzen();
   artAnzeigen();
   // Felder füllen (beim neuen Konzert bleiben sie leer)
   for (const id of ["datum","band","tour","stadt","ort","support","features","setlist","crew","missed","best","ticketAnbieter","ticketPreis","ticketPlatz","ticketSitz"]) {
