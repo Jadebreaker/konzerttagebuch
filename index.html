@@ -600,22 +600,18 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
   <h2 id="authTitle">Anmelden</h2>
   <p class="auth-description" id="authDescription">Melde dich an, um dein Benutzerkonto zu nutzen.</p>
   <form id="authForm">
-    <label for="authEmail">E-Mail-Adresse</label><input id="authEmail" type="email" autocomplete="email" required placeholder="name@beispiel.de">
+    <label id="authUsernameLabel" for="authUsername" hidden>Benutzername</label><input id="authUsername" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="z. B. Jadebreaker" hidden>
+    <label id="authEmailLabel" for="authEmail">E-Mail-Adresse</label><input id="authEmail" type="text" autocomplete="email" required placeholder="name@beispiel.de">
     <label for="authPassword">Passwort</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Mindestens 6 Zeichen">
     <label id="authRepeatLabel" hidden for="authRepeat">Passwort wiederholen</label><input id="authRepeat" type="password" autocomplete="new-password" minlength="6" hidden>
     <button class="auth-submit" id="authSubmit" type="submit">Anmelden</button>
   </form>
-  <div class="demo-access" id="demoAccess">
-    <strong>🧪 Testzugang (nur lokale Vorschau)</strong>
-    <p>E-Mail: <code>demo@thegigarchives.test</code></p>
-    <p>Passwort: <code>GigDemo2026!</code></p>
-    <p>Dieser Zugang simuliert eine Anmeldung nur in diesem Browser. Er erstellt kein echtes Konto und schützt keine Daten.</p>
-    <button type="button" id="fillDemo">Testdaten einfügen</button>
-  </div>
+  
   <p id="authFeedback" role="status" aria-live="polite"></p>
+  <button type="button" class="auth-switch" id="forgotPassword">Passwort vergessen?</button>
   <button type="button" class="auth-switch" id="authSwitch">Noch kein Konto? Jetzt registrieren</button>
 </dialog>
-<div id="start" hidden></div>
+<dialog id="passwordDialog"><button type="button" class="auth-close" id="closePassword">✕</button><h2>Passwort ändern</h2><form id="passwordForm"><label>Neues Passwort<input type="password" id="newPassword" minlength="8" autocomplete="new-password" required></label><label>Passwort wiederholen<input type="password" id="confirmPassword" minlength="8" autocomplete="new-password" required></label><button class="auth-submit" type="submit">Speichern</button></form><p id="passwordFeedback" role="status"></p></dialog><div id="start" hidden></div>
 <div id="buch">
   <div class="seite" id="links"></div>
   <div class="seite" id="rechts"></div>
@@ -662,7 +658,7 @@ function anmeldungErforderlich() {
   authOpen("login");return true;
 }
 function profilSchluessel() { return "gig_archives_name_" + (demoSignedIn ? "demo" : (currentAuthUser?.id || "guest")); }
-function profilName() { return localStorage.getItem(profilSchluessel()) || ""; }
+function profilName() { return currentAuthUser?.user_metadata?.username || localStorage.getItem(profilSchluessel()) || ""; }
 function ansichtAktualisieren() {
   if (!istAngemeldet() && (!startFlaeche.hidden || !buch.hidden)) { blaettern(0);return; }
   naviBauen();
@@ -1896,7 +1892,7 @@ function moderneStart() {
   startFlaeche.hidden = false;
   startFlaeche.textContent = "";
   if (!istAngemeldet()) { gastStartseite();return; }
-  profilBereich();
+  // Benutzername wird bei der Registrierung festgelegt; keine zweite Abfrage auf der Startseite.
   const erstes = konzerte.map((k) => k.datum).filter(Boolean).sort()[0];
   if (design.hero) {
     const aussen = neuesElement("section", "hero", "");
@@ -2318,8 +2314,6 @@ const SUPABASE_URL = "https://wtpvyaiwxygolprtawfb.supabase.co"; // e.g. https:/
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fqUMYhK-2Gb6Yjmk4zfOwg_LoEstbCr"; // sb_publishable_... or legacy anon key
 let authClient = null;
 let authMode = "login";
-const DEMO_EMAIL = "demo@thegigarchives.test";
-const DEMO_PASSWORD = "GigDemo2026!";
 const authDialog = document.getElementById("authDialog");
 const authFeedback = document.getElementById("authFeedback");
 const authForm = document.getElementById("authForm");
@@ -2329,7 +2323,7 @@ function authConfigured() { return /^https:\/\/[^/]+\.supabase\.co$/.test(SUPABA
 function authInit() {
   if (!authConfigured()) return;
   authClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  authClient.auth.onAuthStateChange((_event,session) => authShowUser(session?.user));
+  authClient.auth.onAuthStateChange((event,session)=>{authShowUser(session?.user);if(event==="PASSWORD_RECOVERY")openPasswordDialog();});
   authClient.auth.getUser().then(({data})=>authShowUser(data?.user)).catch(()=>{});
 }
 function authShowUser(user) {
@@ -2342,6 +2336,7 @@ function authShowUser(user) {
     const logout = document.createElement("button"); logout.type="button";logout.textContent="Abmelden";
     logout.onclick = async () => { const {error}=await authClient.auth.signOut({scope:"local"});if(error)alert(error.message); };
     accountActions.appendChild(logout);
+    const change=document.createElement("button");change.textContent="Passwort ändern";change.onclick=()=>openPasswordDialog();accountActions.appendChild(change);
   } else {
     accountStatus.textContent = "Entdecke The Gig Archives";
     for (const [label,mode] of [["Anmelden","login"],["Konto erstellen","signup"]]) {
@@ -2352,34 +2347,25 @@ function authShowUser(user) {
   }
   if(changed) ansichtAktualisieren();
 }
-function demoLogin() {
-  demoSignedIn=true;
-  accountActions.textContent="";
-  accountStatus.textContent="🧪 Demo-Modus: Testbesucher";
-  const logout=document.createElement("button");logout.type="button";logout.textContent="Demo verlassen";
-  logout.onclick=()=>{demoSignedIn=false;authShowUser(null);blaettern(0);};
-  accountActions.appendChild(logout);
-  ansichtAktualisieren();
-}
 function authOpen(mode) {
   authMode=mode;
   document.getElementById("authTitle").textContent=mode==="login"?"Willkommen zurück":"Konto erstellen";
-  document.getElementById("authDescription").textContent=mode==="login"?"Melde dich mit deiner E-Mail-Adresse an.":"Erstelle dein persönliches Konto bei The Gig Archives.";
+  document.getElementById("authDescription").textContent=mode==="login"?"Melde dich mit Benutzername oder E-Mail an.":"Erstelle dein persönliches Konto bei The Gig Archives.";
+  document.getElementById("authUsernameLabel").hidden=mode!=="signup";
+  document.getElementById("authUsername").hidden=mode!=="signup";
+  document.getElementById("authUsername").required=mode==="signup";
   document.getElementById("authRepeatLabel").hidden=mode!=="signup";
   document.getElementById("authRepeat").hidden=mode!=="signup";
   document.getElementById("authRepeat").required=mode==="signup";
+  document.getElementById("authEmailLabel").textContent=mode==="login"?"Benutzername oder E-Mail":"E-Mail-Adresse";
+  document.getElementById("authEmail").type=mode==="login"?"text":"email";
+  document.getElementById("forgotPassword").hidden=mode!=="login";
   document.getElementById("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";
   document.getElementById("authSubmit").textContent=mode==="login"?"Anmelden":"Konto erstellen";
   document.getElementById("authSwitch").textContent=mode==="login"?"Noch kein Konto? Jetzt registrieren":"Bereits ein Konto? Jetzt anmelden";
   authFeedback.textContent=authConfigured()?"":"Die Registrierung ist vorbereitet, aber noch nicht mit Supabase verbunden. Bitte zuerst Projekt-URL und Publishable Key im HTML-Code eintragen.";
   authForm.reset();authDialog.showModal();
 }
-document.getElementById("fillDemo").onclick=()=>{
-  if(authDialog.open) authDialog.close();
-  authOpen("login");
-  document.getElementById("authEmail").value=DEMO_EMAIL;
-  document.getElementById("authPassword").value=DEMO_PASSWORD;
-};
 document.getElementById("openLogin").onclick=()=>authOpen("login");
 document.getElementById("openSignup").onclick=()=>authOpen("signup");
 document.getElementById("closeAuth").onclick=()=>authDialog.close();
@@ -2387,24 +2373,43 @@ document.getElementById("authSwitch").onclick=()=>authOpen(authMode==="login"?"s
 authForm.addEventListener("submit",async event=>{
   event.preventDefault();
   const email=document.getElementById("authEmail").value.trim();
+  const username=document.getElementById("authUsername").value.trim();
   const password=document.getElementById("authPassword").value;
-  if(authMode==="login" && email===DEMO_EMAIL && password===DEMO_PASSWORD) {
-    demoLogin();authFeedback.textContent="Demo-Anmeldung erfolgreich. Dies ist kein echtes Benutzerkonto.";
-    setTimeout(()=>authDialog.close(),550);return;
-  }
-  if(!authClient){authFeedback.textContent="Echte Konten sind noch nicht aktiviert. Für die Vorschau kannst du den oben angegebenen Demo-Zugang nutzen.";return;}
+  if(!authClient){authFeedback.textContent="Echte Konten sind noch nicht aktiviert. Bitte später erneut versuchen.";return;}
   if(authMode==="signup"&&password!==document.getElementById("authRepeat").value){authFeedback.textContent="Die Passwörter stimmen nicht überein.";return;}
   const submit=document.getElementById("authSubmit");submit.disabled=true;authFeedback.textContent="Bitte einen Moment ...";
   try {
     const {data,error}=authMode==="signup"
-      ? await authClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}})
-      : await authClient.auth.signInWithPassword({email,password});
+      ? await authClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{username}}})
+      : email.includes("@") ? await authClient.auth.signInWithPassword({email,password})
+      : await (async()=>{
+        if(!/^[A-Za-z0-9_]{3,24}$/.test(email))throw Error("Ungültige Zugangsdaten");
+        const {data:tokens,error:fnError}=await authClient.functions.invoke("username-login",{body:{username:email,password}});
+        if(fnError||!tokens?.access_token||!tokens?.refresh_token)throw Error("Ungültige Zugangsdaten");
+        return await authClient.auth.setSession({access_token:tokens.access_token,refresh_token:tokens.refresh_token});
+      })();
     if(error)throw error;
     if(authMode==="signup"&&!data.session){authFeedback.textContent="Bitte bestätige deine E-Mail-Adresse über den Link in deinem Postfach.";}
     else {authFeedback.textContent="Erfolgreich angemeldet.";setTimeout(()=>authDialog.close(),500);}
-  } catch(error){authFeedback.textContent=error.message||"Anmeldung fehlgeschlagen.";}
+  } catch(error){authFeedback.textContent="Benutzername/E-Mail oder Passwort falsch. Falls du gesperrt bist, versuche es später erneut.";}
   finally{submit.disabled=false;}
 });
+function openPasswordDialog(){document.getElementById("passwordFeedback").textContent="";document.getElementById("passwordDialog").showModal();}
+document.getElementById("closePassword").onclick=()=>document.getElementById("passwordDialog").close();
+document.getElementById("forgotPassword").onclick=async()=>{
+  const email=prompt("E-Mail-Adresse für Passwort-Wiederherstellung:");if(email===null)return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){authFeedback.textContent="Bitte gültige E-Mail eingeben.";return;}
+  if(!authClient){authFeedback.textContent="Anmeldung nicht verfügbar.";return;}
+  const {error}=await authClient.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+window.location.pathname});
+  authFeedback.textContent=error?"Anfrage fehlgeschlagen. Bitte später erneut versuchen.":"Falls das Konto existiert, erhältst du eine E-Mail zum Zurücksetzen.";
+};
+document.getElementById("passwordForm").onsubmit=async ev=>{
+  ev.preventDefault();const a=document.getElementById("newPassword").value,b=document.getElementById("confirmPassword").value;
+  const status=document.getElementById("passwordFeedback");if(a!==b){status.textContent="Passwörter stimmen nicht überein.";return;}
+  if(!authClient||!currentAuthUser){status.textContent="Bitte zuerst anmelden oder Wiederherstellungslink öffnen.";return;}
+  const {error}=await authClient.auth.updateUser({password:a});status.textContent=error?"Änderung fehlgeschlagen: "+error.message:"Passwort erfolgreich geändert.";
+  if(!error){document.getElementById("passwordForm").reset();setTimeout(()=>document.getElementById("passwordDialog").close(),1200);}
+};
 window.addEventListener("load",authInit);
 
 
