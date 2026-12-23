@@ -680,6 +680,26 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 #start .crew-member summary span{color:#c78eff}
 #start .crew-member ul{padding-left:20px;line-height:1.8;color:var(--tinte)}
 
+
+/* Concert Crew Mehrfachauswahl im Planungsformular */
+.crew-multi-field{min-width:0;display:flex;flex-direction:column;gap:7px;color:var(--muted,#aaa);font:inherit}
+.crew-multi-field>label{font-size:13px;font-weight:650}
+.crew-multi-menu{position:relative;border:1px solid #39334c;border-radius:10px;background:#1c1b2a;color:#eee;padding:0 12px 10px}
+.crew-multi-menu summary{cursor:pointer;padding:13px 0;list-style:auto;font-size:14px;overflow-wrap:anywhere}
+.crew-multi-options{max-height:210px;overflow:auto;display:grid;gap:3px}
+.crew-multi-option{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:8px;border-radius:7px;color:#eee;font-size:14px;cursor:pointer}
+.crew-multi-option:hover{background:#342743}
+.crew-multi-option input{width:17px!important;height:17px!important;accent-color:#ad57f4;flex:none;margin:0}
+.crew-multi-new{margin-top:9px;width:100%;box-sizing:border-box}
+.crew-multi-menu>button{margin-top:8px}
+
+/* Frei sortierbare Statistikblöcke */
+.stat-block-custom{margin:12px 0;min-width:0}
+.stat-block-custom.stats-panel-wide{grid-column:auto}
+.stat-block-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0 14px;margin-bottom:10px;border-bottom:1px solid #49395d}
+.stat-block-toolbar span{font-size:13px;font-weight:700;margin-right:auto;color:#d9c2ef}
+.stat-block-toolbar button{padding:6px 10px;border:1px solid #70419a;border-radius:8px;background:#30213e;color:#eee;cursor:pointer}
+.stat-block-muted{opacity:.5}
 </style>
 
 <nav id="navi" hidden></nav>
@@ -1811,6 +1831,9 @@ function statistikDashboard() {
   auswahl.add(new Option("Alle Jahre", ""));
   jahre.forEach(j => auswahl.add(new Option(j,j)));
   header.appendChild(auswahl); dashboard.appendChild(header);
+  const editButton=document.createElement("button");editButton.type="button";editButton.textContent="✎ Statistiken bearbeiten";header.appendChild(editButton);
+  let statsEditing=false;
+  editButton.onclick=()=>{statsEditing=!statsEditing;editButton.textContent=statsEditing?"✓ Bearbeitung beenden":"✎ Statistiken bearbeiten";render();};
   const body = neuesElement("div", "", "");dashboard.appendChild(body);
   function render() {
     body.textContent = "";
@@ -1906,6 +1929,33 @@ function statistikDashboard() {
       }
       details.appendChild(list);crewPanel.appendChild(details);
     }
+    // Statistikblöcke unabhängig von der Startseite anordnen und ausblenden.
+    const statsBlocks=[...body.children].filter(el=>el===kpis||el===panels||el.classList.contains("artist-appearances")||el.classList.contains("artist-live-panel"));
+    // Einzelne Panels werden als eigenständige Blöcke angezeigt.
+    for(const p of [...panels.children])body.appendChild(p);
+    panels.remove();
+    const blocks=[...body.children].filter(el=>el.nodeType===1);
+    const identify=el=>el===kpis?"kpis":(el.querySelector("h3")?.textContent||el.querySelector("h2")?.textContent||el.className||"block").trim();
+    const mapped=new Map(blocks.map(el=>[identify(el),el]));
+    const keys=[...mapped.keys()];
+    const order=[...cloudStatsOrder.filter(k=>mapped.has(k)),...keys.filter(k=>!cloudStatsOrder.includes(k))];
+    const move=(key,delta)=>{const a=order.indexOf(key),b=a+delta;if(b<0||b>=order.length)return;[order[a],order[b]]=[order[b],order[a]];cloudStatsOrder=order.slice();cloudSaveDashboard();render();};
+    for(const key of order){const el=mapped.get(key);if(!el)continue;
+      el.classList.add("stat-block-custom");el.draggable=statsEditing;
+      el.hidden=!statsEditing&&cloudStatsHidden.includes(key);
+      if(statsEditing){
+        const toolbar=neuesElement("div","stat-block-toolbar","");
+        const label=neuesElement("span","",key==="kpis"?"Meine Kennzahlen":key);toolbar.appendChild(label);
+        knopf(toolbar,"↑","",()=>move(key,-1));knopf(toolbar,"↓","",()=>move(key,1));
+        knopf(toolbar,cloudStatsHidden.includes(key)?"Einblenden":"Ausblenden","",()=>{cloudStatsHidden=cloudStatsHidden.includes(key)?cloudStatsHidden.filter(k=>k!==key):[...cloudStatsHidden,key];cloudSaveDashboard();render();});
+        el.prepend(toolbar);
+        el.classList.toggle("stat-block-muted",cloudStatsHidden.includes(key));
+        el.ondragstart=e=>e.dataTransfer.setData("text/plain",key);
+        el.ondragover=e=>e.preventDefault();
+        el.ondrop=e=>{e.preventDefault();const from=e.dataTransfer.getData("text/plain");if(from===key||!order.includes(from))return;const next=order.filter(k=>k!==from);next.splice(next.indexOf(key),0,from);cloudStatsOrder=next;cloudSaveDashboard();render();};
+      }
+      body.appendChild(el);
+    }
   }
   auswahl.onchange=render;
   render();
@@ -1944,27 +1994,43 @@ function geplanteSeite() {
     const note=field("Notiz / Vorfreude","text",record?.notiz);
     const anbieter=field("Ticketanbieter","text",record?.anbieter);
     const preis=field("Ticketpreis (€)","number",record?.preis);preis.min="0";preis.step="0.01";
-    const platz=field("Sitz- oder Stehplatz","text",record?.platz);
-    const crewWrap=document.createElement("label");crewWrap.textContent="Meine Concert Crew";
-    const crew=document.createElement("select");crew.setAttribute("aria-label","Concert Crew auswählen");
+    const platzWrap=document.createElement("label");platzWrap.textContent="Sitz- oder Stehplatz";
+    const platz=document.createElement("select");
+    for(const v of ["", "Stehplatz", "Sitzplatz"])platz.add(new Option(v||"Bitte auswählen",v));
+    if(record?.platz && !["Stehplatz","Sitzplatz"].includes(record.platz))platz.add(new Option(record.platz,record.platz));
+    platz.value=record?.platz||"";platzWrap.appendChild(platz);f.appendChild(platzWrap);
+    const crewWrap=document.createElement("div");crewWrap.className="crew-multi-field";
+    const crewTitle=document.createElement("label");crewTitle.textContent="Meine Concert Crew";crewWrap.appendChild(crewTitle);
+    const crewMenu=document.createElement("details");crewMenu.className="crew-multi-menu";
+    const crewSummary=document.createElement("summary");crewSummary.textContent="Crew auswählen";crewMenu.appendChild(crewSummary);
+    const crewOptions=document.createElement("div");crewOptions.className="crew-multi-options";crewMenu.appendChild(crewOptions);
     const names=new Set();
-    for(const k of konzerte) for(const n of String(k.crew||"").split(/[,;\n]/).map(v=>v.trim()).filter(Boolean)) names.add(n);
-    for(const p of plaeneLaden()) for(const n of String(p.crew||"").split(/[,;\n]/).map(v=>v.trim()).filter(Boolean)) names.add(n);
-    const current=String(record?.crew||"").trim();if(current)names.add(current);
-    crew.add(new Option("Keine Crew / allein", ""));
-    for(const n of [...names].sort((a,b)=>a.localeCompare(b,"de")))crew.add(new Option(n,n));
-    crew.add(new Option("+ Neue Crew eintragen ...","__new__"));
-    crew.value=current||"";
-    const crewCustom=document.createElement("input");crewCustom.type="text";crewCustom.placeholder="Namen durch Kommas trennen";
-    crewCustom.hidden=true;crewCustom.style.marginTop="8px";
-    crew.onchange=()=>{crewCustom.hidden=crew.value!=="__new__";if(!crewCustom.hidden)crewCustom.focus();};
-    crewWrap.append(crew,crewCustom);f.appendChild(crewWrap);
+    const splitCrew=v=>String(v||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+    for(const k of konzerte)for(const n of splitCrew(k.crew))names.add(n);
+    for(const p of plaeneLaden())for(const n of splitCrew(p.crew))names.add(n);
+    const selected=new Set(splitCrew(record?.crew));
+    for(const n of selected)names.add(n);
+    function crewRefresh(){crewSummary.textContent=selected.size?[...selected].join(", "):"Keine Crew / allein";}
+    function crewAdd(name){
+      const row=document.createElement("label");row.className="crew-multi-option";
+      const check=document.createElement("input");check.type="checkbox";check.value=name;check.checked=selected.has(name);
+      check.onchange=()=>{if(check.checked)selected.add(name);else selected.delete(name);crewRefresh();};
+      const text=document.createElement("span");text.textContent=name;row.append(check,text);crewOptions.appendChild(row);
+    }
+    for(const n of [...names].sort((a,b)=>a.localeCompare(b,"de")))crewAdd(n);
+    const crewNew=document.createElement("input");crewNew.type="text";crewNew.placeholder="Neue Namen, durch Kommas getrennt";crewNew.className="crew-multi-new";
+    const crewAddButton=document.createElement("button");crewAddButton.type="button";crewAddButton.textContent="+ Hinzufügen";
+    crewAddButton.onclick=()=>{for(const n of splitCrew(crewNew.value)){if(!names.has(n)){names.add(n);crewAdd(n);}selected.add(n);}
+      for(const check of crewOptions.querySelectorAll('input[type="checkbox"]'))check.checked=selected.has(check.value);
+      crewNew.value="";crewRefresh();};
+    crewNew.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();crewAddButton.click();}};
+    crewMenu.append(crewNew,crewAddButton);crewWrap.appendChild(crewMenu);f.appendChild(crewWrap);crewRefresh();
     const sitz=field("Block / Reihe / Platz (optional)","text",record?.sitz);
     const label=document.createElement("label");label.textContent="Ticketstatus";const status=document.createElement("select");for(const t of ["Noch kein Ticket","Ticket gekauft","Auf Warteliste"])status.add(new Option(t,t));status.value=record?.ticket||"Noch kein Ticket";label.appendChild(status);f.appendChild(label);
     const row=neuesElement("div","planned-form-actions","");f.appendChild(row);
     const save=document.createElement("button");save.type="submit";save.className="primaer";save.textContent="Plan speichern";row.appendChild(save);
     const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Abbrechen";cancel.onclick=()=>{editor.textContent="";editing=null;};row.appendChild(cancel);
-    f.onsubmit=(ev)=>{ev.preventDefault();if(!istAngemeldet())return;const all=plaeneLaden();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),band:band.value.trim(),datum:date.value,stadt:city.value.trim(),ort:venue.value.trim(),notiz:note.value.trim(),ticket:status.value,anbieter:anbieter.value.trim(),preis:preis.value,platz:platz.value.trim(),sitz:sitz.value.trim(),crew:(crew.value==="__new__"?crewCustom.value:crew.value).trim()};if(!item.band||!item.datum)return;const ix=all.findIndex(x=>x.id===editing);if(ix>=0)all[ix]=item;else all.push(item);cloudSavePlans(all);editor.textContent="";editing=null;render();};
+    f.onsubmit=(ev)=>{ev.preventDefault();if(!istAngemeldet())return;const all=plaeneLaden();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),band:band.value.trim(),datum:date.value,stadt:city.value.trim(),ort:venue.value.trim(),notiz:note.value.trim(),ticket:status.value,anbieter:anbieter.value.trim(),preis:preis.value,platz:platz.value.trim(),sitz:sitz.value.trim(),crew:[...selected,...splitCrew(crewNew.value)].filter((v,i,a)=>a.indexOf(v)===i).join(", ")};if(!item.band||!item.datum)return;const ix=all.findIndex(x=>x.id===editing);if(ix>=0)all[ix]=item;else all.push(item);cloudSavePlans(all);editor.textContent="";editing=null;render();};
     editor.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   if(istAngemeldet())knopf(actions,"+ Konzert planen","primaer",()=>form());
@@ -2634,9 +2700,9 @@ function downloadLocalBackup(){
 }
 
 // V26: Benutzerbezogene Cloud-Daten. Keine automatische Übernahme alter lokaler Daten.
-let cloudBlocks=[],cloudColumns=4,cloudLoadedUser=null,cloudBusy=false;
+let cloudBlocks=[],cloudColumns=4,cloudStatsOrder=[],cloudStatsHidden=[],cloudLoadedUser=null,cloudBusy=false;
 async function cloudLoadForUser(user){
-  cloudPlans=[];cloudBlocks=[];cloudColumns=4;cloudLoadedUser=null;
+  cloudPlans=[];cloudBlocks=[];cloudColumns=4;cloudStatsOrder=[];cloudStatsHidden=[];cloudLoadedUser=null;
   if(!user || !authClient)return;
   const uid=user.id;
   const [c,p,d]=await Promise.all([
@@ -2650,6 +2716,8 @@ async function cloudLoadForUser(user){
   cloudPlans=(p.data||[]).map(r=>({...r.data,id:r.id}));
   cloudBlocks=Array.isArray(d.data?.layout?.blocks)?d.data.layout.blocks:[];
   cloudColumns=[2,3,4].includes(d.data?.layout?.columns)?d.data.layout.columns:4;
+  cloudStatsOrder=Array.isArray(d.data?.layout?.statsOrder)?d.data.layout.statsOrder:[];
+  cloudStatsHidden=Array.isArray(d.data?.layout?.statsHidden)?d.data.layout.statsHidden:[];
   cloudLoadedUser=uid;
   ansichtAktualisieren();
   if(!startFlaeche.hidden)blaettern(0);
@@ -2681,7 +2749,7 @@ function cloudSaveDashboard(){
   clearTimeout(dashboardTimer);
   dashboardTimer=setTimeout(async()=>{
     if(!currentAuthUser||cloudLoadedUser!==currentAuthUser.id)return;
-    const {error}=await authClient.from("dashboard_layouts").upsert({user_id:currentAuthUser.id,layout:{blocks:cloudBlocks,columns:cloudColumns},updated_at:new Date().toISOString()});
+    const {error}=await authClient.from("dashboard_layouts").upsert({user_id:currentAuthUser.id,layout:{blocks:cloudBlocks,columns:cloudColumns,statsOrder:cloudStatsOrder,statsHidden:cloudStatsHidden},updated_at:new Date().toISOString()});
     if(error)alert("Dashboard konnte nicht gespeichert werden: "+error.message);
   },400);
 }
