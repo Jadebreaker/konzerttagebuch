@@ -630,6 +630,39 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 .tga-ticket-controls{display:flex;gap:18px;flex-wrap:wrap}.tga-ticket-controls label{display:flex;gap:8px;align-items:center}
 .tga-ticket-photo{display:block;max-width:100%;max-height:550px;object-fit:contain;border-radius:12px;margin-top:10px}
 
+
+.artist-appearances{margin:24px 0;padding:22px;border:1px solid #5d3a7d;border-radius:18px;background:#211a32;color:#f7f2ff;font-family:inherit}
+.artist-appearances h3{margin:0 0 8px;font-family:inherit}.artist-appearances p{color:#d5cbe3}
+.artist-appearances input{width:100%;padding:12px;margin:12px 0 16px;background:#151322;color:white;border:1px solid #7851a0;border-radius:10px;font:inherit}
+.artist-appearances-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.artist-appearance-card{border:1px solid #57446d;border-radius:12px;padding:14px;background:#2c213f}
+.artist-appearance-card summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.artist-appearance-card summary span{color:#dcb7ff;white-space:nowrap}
+.artist-appearance-card ul{padding-left:20px;line-height:1.7;font-size:.9rem}
+
+/* V39: clean dashboard and explicit edit mode */
+#start .custom-home-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+#start .custom-home-head h2{margin:0;font:750 clamp(22px,3vw,29px)/1.25 Inter,system-ui,sans-serif}
+#start .home-edit-toggle{margin-left:auto;border:1px solid #a65df1;background:linear-gradient(135deg,#9b4de0,#6d38ad);color:#fff;border-radius:11px;padding:11px 16px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+#start .custom-home:not(.home-editing) .custom-home-controls,
+#start .custom-home:not(.home-editing) .block-drag-handle,
+#start .custom-home:not(.home-editing) .custom-card>.custom-edit:not(.gallery-view-action){display:none!important}
+
+#start .custom-home .block-size-controls,#start .custom-home .block-resize-handle{display:none!important}
+#start .custom-home-grid{align-items:start!important;grid-auto-flow:row dense}
+#start .custom-home-grid .custom-card{min-height:0!important;height:auto!important;align-self:start;padding:24px;border:1px solid rgba(175,130,225,.23);border-radius:20px;background:linear-gradient(145deg,#211b32,#191724);box-shadow:0 12px 35px rgba(0,0,0,.12);transition:border-color .2s,transform .2s}
+#start .custom-home-grid .custom-card:hover{border-color:rgba(179,102,247,.55)}
+#start .custom-home-grid .custom-card h3{font:750 19px/1.3 Inter,system-ui,sans-serif;color:#f7f2ff;margin:0 0 14px}
+#start .custom-home-grid .custom-card p{font:400 15px/1.65 Inter,system-ui,sans-serif;color:#d4cce1}
+#start .custom-home-grid .custom-card.custom-gallery-card{grid-column:span min(2,var(--home-cols,4))}
+#start .custom-home-grid .custom-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+#start .custom-home-grid .custom-gallery-photo{min-width:0;overflow:hidden;border-radius:12px;aspect-ratio:4/3}
+#start .custom-home-grid .custom-gallery-photo img{display:block;width:100%;height:100%;object-fit:cover}
+#start .custom-home.home-editing .custom-card{outline:1px dashed rgba(179,102,247,.35);outline-offset:3px}
+#start .custom-home:not(.home-editing) .custom-card .block-drag-handle{display:none!important}
+@media(max-width:800px){#start .custom-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#start .custom-home-grid .custom-card{grid-column:span 1!important}#start .custom-home-grid .custom-gallery-card{grid-column:span 2!important}}
+@media(max-width:560px){#start .custom-home-grid{grid-template-columns:1fr!important}#start .custom-home-grid .custom-card,#start .custom-home-grid .custom-gallery-card{grid-column:1/-1!important}#start .home-edit-toggle{margin-left:0}}
+
 </style>
 
 <nav id="navi" hidden></nav>
@@ -899,9 +932,9 @@ async function speichern() {
       cloudSavePlans(plaeneLaden().filter(p=>p.id!==geplanterTransfer));
       geplanterTransfer=null;
     }
-    bearbeitet = null; tgaTicketOriginal=null;tgaTicketPrepared=null;document.getElementById("ticketCropPanel").hidden=true;
+    bearbeitet = null; tgaTicketOriginal=null;tgaTicketPrepared=null;const cropPanel=document.getElementById("ticketCropPanel");if(cropPanel)cropPanel.hidden=true;
     for (const id of ["datum","band","tour","stadt","ort","support","features","setlist","crew","missed","best","ticketAnbieter","ticketPreis","ticketPlatz","ticketSitz","foto","merch","logo","medien","ticketBild","ticketCamera"]) {
-      document.getElementById(id).value = "";
+      const field=document.getElementById(id);if(field)field.value = "";
     }
     document.getElementById("sterne").value = "0";
     blaettern(stelle + 2);
@@ -980,6 +1013,22 @@ function umschlagen(richtung) {
   buch.classList.add(richtung);
 }
 
+function tgaBildGross(img){
+  if(!img?.src || !img.complete || !img.naturalWidth)return;
+  const dialog=document.getElementById("gross");
+  if(!dialog)return;
+  dialog.querySelector("img").src=img.currentSrc||img.src;
+  if(!dialog.open)dialog.showModal();
+}
+function tgaZoomBild(img){
+  img.style.cursor="zoom-in";
+  img.tabIndex=0;
+  img.setAttribute("role","button");
+  img.setAttribute("aria-label","Bild vergrößern");
+  img.addEventListener("click",()=>tgaBildGross(img));
+  img.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tgaBildGross(img);}});
+}
+
 function openMemory(k){
  if(!k)return;const d=document.getElementById("memoryDialog");d.replaceChildren();
  const hero=neuesElement("header","mhead","");knopf(hero,"✕ Schließen","mclose",()=>d.close());hero.appendChild(neuesElement("div","mtag",k.art==="festival"?"FESTIVAL":"KONZERT"));hero.appendChild(neuesElement("h2","",k.band||"Ohne Namen"));hero.appendChild(neuesElement("div","",[datumText(k.datum),k.ort,k.stadt].filter(Boolean).join(" · ")));d.appendChild(hero);
@@ -989,16 +1038,16 @@ function openMemory(k){
  for(const [label,val] of [["Bewertung",k.sterne&&"★".repeat(Number(k.sterne))],["Crew",k.crew],["Features",k.features],["Lieblingssong",k.best],["Vermisster Song",k.missed],["Setlist",k.setlist]])row(b,label,val);
  if(k.tage?.length){const days=neuesElement("section","wide","");days.appendChild(neuesElement("h3","","Festivaltage & Bands"));k.tage.forEach((t,i)=>row(days,t.datum?datumText(t.datum):"Tag "+(i+1),t.bands));grid.appendChild(days);}
 
- if(k.ticketBildPath){const ticketSection=neuesElement('section','wide','');ticketSection.appendChild(neuesElement('h3','','🎟️ Ticketfoto'));const ticketImg=document.createElement('img');ticketImg.className='tga-ticket-photo';ticketImg.alt='Privates Ticketfoto';ticketSection.appendChild(ticketImg);grid.appendChild(ticketSection);tgaSigned(k.ticketBildPath).then(url=>{if(url&&ticketImg.isConnected)ticketImg.src=url;}).catch(()=>{});}
+ if(k.ticketBildPath){const ticketSection=neuesElement('section','wide','');ticketSection.appendChild(neuesElement('h3','','🎟️ Ticketfoto'));const ticketImg=document.createElement('img');ticketImg.className='tga-ticket-photo';ticketImg.alt='Privates Ticketfoto';tgaZoomBild(ticketImg);ticketSection.appendChild(ticketImg);grid.appendChild(ticketSection);tgaSigned(k.ticketBildPath).then(url=>{if(url&&ticketImg.isConnected)ticketImg.src=url;}).catch(()=>{});}
  // Logo: eigenes Bild bevorzugen, ansonsten vorhandenen TheAudioDB-Abruf verwenden.
  const logoBox=neuesElement("div","mlogo","");hero.appendChild(logoBox);
  const setLogo=(url)=>{if(!url||!logoBox.isConnected)return;logoBox.replaceChildren();const img=document.createElement("img");img.src=url;img.alt="Künstlerlogo";img.onerror=()=>logoBox.replaceChildren();logoBox.appendChild(img);};
  if(k.logo)setLogo(k.logo);
  else if(k.art!=="festival"&&k.band){const name=k.band.trim();if(logos[name])setLogo(logos[name]);else fetch("https://www.theaudiodb.com/api/v1/json/123/search.php?s="+encodeURIComponent(name)).then(r=>r.json()).then(data=>{const url=data.artists?.[0]?.strArtistLogo;if(url){logos[name]=url;setLogo(url);}}).catch(()=>{});}
- const photos=[k.foto,...(k.merch||[])].filter(Boolean);if(photos.length){const box=neuesElement("section","wide","");box.appendChild(neuesElement("h3","","Fotos & Erinnerungsstücke"));const wrap=neuesElement("div","mphotos","");photos.forEach(src=>{const im=document.createElement("img");im.src=src;im.alt="Erinnerungsfoto";im.loading="lazy";wrap.appendChild(im);});box.appendChild(wrap);grid.appendChild(box);}
+ const photos=[k.foto,...(k.merch||[])].filter(Boolean);if(photos.length){const box=neuesElement("section","wide","");box.appendChild(neuesElement("h3","","Fotos & Erinnerungsstücke"));const wrap=neuesElement("div","mphotos","");photos.forEach(src=>{const im=document.createElement("img");im.src=src;im.alt="Erinnerungsfoto";im.loading="lazy";tgaZoomBild(im);wrap.appendChild(im);});box.appendChild(wrap);grid.appendChild(box);}
 
  // Auch lokal in IndexedDB hinterlegte Foto- und Videodateien anzeigen.
- if(k.medien?.length){const box=neuesElement("section","wide","");box.appendChild(neuesElement("h3","","Weitere Fotos & Videos"));const wrap=neuesElement("div","mphotos","");box.appendChild(wrap);grid.appendChild(box);for(const m of k.medien){(m.path && authClient ? authClient.storage.from("concert-media").createSignedUrl(m.path,3600).then(({data,error})=>{if(error)throw error;return data?.signedUrl ? {signedUrl:data.signedUrl}:null;}) : medium("get",m.id)).then(file=>{if(!file||!wrap.isConnected)return;const url=file.signedUrl||URL.createObjectURL(file);const el=document.createElement(m.video?"video":"img");el.src=url;if(m.video)el.controls=true;else el.alt="Erinnerungsfoto";if(!file.signedUrl){el.addEventListener("error",()=>URL.revokeObjectURL(url),{once:true});d.addEventListener("close",()=>URL.revokeObjectURL(url),{once:true});}wrap.appendChild(el);}).catch(()=>{});}}
+ if(k.medien?.length){const box=neuesElement("section","wide","");box.appendChild(neuesElement("h3","","Weitere Fotos & Videos"));const wrap=neuesElement("div","mphotos","");box.appendChild(wrap);grid.appendChild(box);for(const m of k.medien){(m.path && authClient ? authClient.storage.from("concert-media").createSignedUrl(m.path,3600).then(({data,error})=>{if(error)throw error;return data?.signedUrl ? {signedUrl:data.signedUrl}:null;}) : medium("get",m.id)).then(file=>{if(!file||!wrap.isConnected)return;const url=file.signedUrl||URL.createObjectURL(file);const el=document.createElement(m.video?"video":"img");el.src=url;if(m.video)el.controls=true;else {el.alt="Erinnerungsfoto";tgaZoomBild(el);}if(!file.signedUrl){el.addEventListener("error",()=>URL.revokeObjectURL(url),{once:true});d.addEventListener("close",()=>URL.revokeObjectURL(url),{once:true});}wrap.appendChild(el);}).catch(()=>{});}}
  const tools=neuesElement("footer","mtools","");d.appendChild(tools);const list=konzerte.filter(x=>x.art===k.art).sort((x,y)=>(y.datum||"").localeCompare(x.datum||""));const i=list.indexOf(k);if(i>0)knopf(tools,"← Vorherige","",()=>openMemory(list[i-1]));if(i>=0&&i<list.length-1)knopf(tools,"Nächste →","",()=>openMemory(list[i+1]));if(istAngemeldet()){knopf(tools,"Bearbeiten","",()=>{d.close();neuesKonzert(k);});knopf(tools,"Löschen","danger",async()=>{if(!confirm("Erinnerung wirklich löschen?"))return;const next=konzerte.filter(x=>x!==k);if(currentAuthUser&&!(await cloudSaveConcerts(next)))return;konzerte=next;d.close();await tgaDeleteMedia(k);ansichtAktualisieren();});}if(!d.open)d.showModal();
 }
 
@@ -1645,7 +1694,7 @@ function galerieSeite() {
     }
     for(const {k,url,id,path} of matches) {
       const card=neuesElement("article","gallery-card","");
-      const img=document.createElement("img");img.className="gallery-photo";img.alt="Erinnerungsbild zu "+(k.band||"Konzert");img.loading="lazy";
+      const img=document.createElement("img");img.className="gallery-photo";img.alt="Erinnerungsbild zu "+(k.band||"Konzert");img.loading="lazy";tgaZoomBild(img);
       if(path){tgaSigned(path).then(signed=>{if(signed&&img.isConnected)img.src=signed;}).catch(()=>{img.alt="Bild momentan nicht verfügbar";});}
       else if(url)img.src=url;
       else medium("get",id).then(datei=>{if(datei&&img.isConnected){const a=URL.createObjectURL(datei);adressen.push(a);img.src=a;}}).catch(()=>{});
@@ -1680,6 +1729,56 @@ function ueberSeite() {
   anzeigen();
 }
 
+
+function artistAuftrittePanel(ziel, eintraege) {
+  const daten = new Map();
+  const norm = n => String(n || '').trim().replace(/\s+/g,' ').toLocaleLowerCase('de');
+  function add(name, typ, k, datum) {
+    name=String(name||'').trim(); const key=norm(name); if(!key)return;
+    if(!daten.has(key))daten.set(key,{name,events:new Map()});
+    const item=daten.get(key), eid=String(k.id||konzerte.indexOf(k));
+    if(!item.events.has(eid))item.events.set(eid,{typen:new Set(),datum:datum||k.datum||'',titel:k.band||'',stadt:k.stadt||''});
+    item.events.get(eid).typen.add(typ);
+  }
+  for(const k of eintraege){
+    if(k.art==='festival'){
+      for(const tag of k.tage||[])for(const n of String(tag.bands||'').split(/[,\n]/))add(n,'Festival',k,tag.datum);
+    } else {
+      add(k.band,'Hauptact',k);
+      for(const n of String(k.support||'').split(/[,\n]/))add(n,'Support',k);
+      for(const zeile of String(k.features||'').split('\n'))add(zeile.split(/\s[-–—]\s|:/)[0],'Feature',k);
+    }
+  }
+  const section=neuesElement('section','artist-appearances','');
+  section.appendChild(neuesElement('h3','','🎤 Künstler live erlebt'));
+  section.appendChild(neuesElement('p','','Wie oft du einen Act gesehen hast, einschließlich Features, Support und Festivals.'));
+  const suche=document.createElement('input');suche.type='search';suche.placeholder='Künstler suchen …';suche.setAttribute('aria-label','Künstler suchen');
+  section.appendChild(suche);
+  const ergebnis=neuesElement('div','artist-appearances-results','');section.appendChild(ergebnis);
+  const artists=[...daten.values()].sort((a,b)=>b.events.size-a.events.size||a.name.localeCompare(b.name,'de'));
+  function render(){
+    ergebnis.replaceChildren();const matches=artists.filter(a=>norm(a.name).includes(norm(suche.value)));
+    if(!matches.length){ergebnis.appendChild(neuesElement('p','','Keine passenden Auftritte erfasst.'));return;}
+    for(const a of matches){
+      const details=document.createElement('details');details.className='artist-appearance-card';
+      const summary=document.createElement('summary');
+      const count=a.events.size;
+      summary.appendChild(neuesElement('strong','',a.name));
+      summary.appendChild(neuesElement('span','',count+'× live erlebt'));
+      details.appendChild(summary);
+      const breakdown={Hauptact:0,Feature:0,Support:0,Festival:0};
+      for(const e of a.events.values())for(const typ of e.typen)breakdown[typ]++;
+      details.appendChild(neuesElement('p','artist-appearance-breakdown',Object.entries(breakdown).filter(([,v])=>v).map(([k,v])=>v+'× '+k).join(' · ')));
+      const list=document.createElement('ul');
+      for(const e of [...a.events.values()].sort((x,y)=>y.datum.localeCompare(x.datum))){
+        const li=document.createElement('li');li.textContent=[e.datum,e.titel,e.stadt,[...e.typen].join(' / ')].filter(Boolean).join(' · ');list.appendChild(li);
+      }
+      details.appendChild(list);ergebnis.appendChild(details);
+    }
+  }
+  suche.addEventListener('input',render);render();ziel.appendChild(section);
+}
+
 function statistikDashboard() {
   startFlaeche.appendChild(neuesElement("div", "eyebrow", "THE GIG ARCHIVES · LIVE IN NUMBERS"));
   startFlaeche.appendChild(neuesElement("h2", "", "Meine Konzertstatistiken"));
@@ -1697,6 +1796,7 @@ function statistikDashboard() {
   function render() {
     body.textContent = "";
     const liste = konzerte.filter(k => !auswahl.value || (k.datum || "").startsWith(auswahl.value));
+    artistAuftrittePanel(body, liste);
     const festivals = liste.filter(k => k.art === "festival");
     const konzerteNur = liste.filter(k => k.art !== "festival");
     const namen = liste.flatMap(bandsVon).map(n => n.trim()).filter(Boolean);
@@ -1915,11 +2015,17 @@ function homeBlocksSave(items){cloudBlocks=items;cloudSaveDashboard();}
 function homeLayoutKey(){return homeBlockKey()+"_layout";}
 function homeLayoutLoad(){return cloudColumns;}
 
+let homeEditMode = false;
 function personalisierteBloecke(){
   if(!istAngemeldet())return;
-  const section=neuesElement("section","custom-home","");startFlaeche.appendChild(section);
+  const section=neuesElement("section","custom-home","");section.classList.toggle("home-editing",homeEditMode);startFlaeche.appendChild(section);
   const header=neuesElement("div","custom-home-head","");section.appendChild(header);
   header.appendChild(neuesElement("h2","","💜 Meine Startseite"));
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="home-edit-toggle";
+  toggle.textContent=homeEditMode?"✓ Bearbeitung beenden":"✎ Startseite bearbeiten";
+  toggle.setAttribute("aria-pressed",String(homeEditMode));
+  toggle.onclick=()=>{homeEditMode=!homeEditMode;section.classList.toggle("home-editing",homeEditMode);toggle.textContent=homeEditMode?"✓ Bearbeitung beenden":"✎ Startseite bearbeiten";toggle.setAttribute("aria-pressed",String(homeEditMode));};
+  header.appendChild(toggle);
   const controls=neuesElement("div","custom-home-controls","");header.appendChild(controls);
   const type=document.createElement("select");type.setAttribute("aria-label","Blocktyp wählen");
   for(const [v,label] of [["text","📝 Eigener Text"],["next","🎟️ Nächstes Konzert"],["stats","📊 Meine Zahlen"],["last","🎸 Letzter Konzertmoment"],["gallery","📸 Through My Lens"]])type.add(new Option(label,v));
@@ -1968,55 +2074,18 @@ function personalisierteBloecke(){
           else medium("get",photo.id).then(file=>{if(file&&img.isConnected){const url=URL.createObjectURL(file);adressen.push(url);img.src=url;}});
           button.appendChild(img);button.onclick=()=>blaettern(konzerte.indexOf(photo.k)+2);images.appendChild(button);
         }
-        const galleryActions=neuesElement("div","custom-edit","");card.appendChild(galleryActions);
+        const galleryActions=neuesElement("div","custom-edit gallery-view-action","");card.appendChild(galleryActions);
         knopf(galleryActions,"Alle Fotos ansehen →","",()=>seiteOeffnen("galerie"));
       }
       if(block.type==="text"){
         const edit=neuesElement("div","custom-edit","");card.appendChild(edit);
         knopf(edit,"Text bearbeiten","",()=>{edit.textContent="";const t=document.createElement("input");t.value=block.title||"";t.placeholder="Titel";const body=document.createElement("textarea");body.value=block.text||"";edit.append(t,body);knopf(edit,"Speichern","primaer",()=>{const items=homeBlocksLoad();const current=items.find(x=>x.id===block.id);if(!current)return;current.title=t.value.trim().slice(0,80);current.text=body.value.slice(0,1500);homeBlocksSave(items);render();});});
       }
-      const sizeControls=neuesElement("div","block-size-controls","");card.appendChild(sizeControls);
-      const sizeLabel=document.createElement("label");sizeLabel.textContent="Breite";
-      const width=document.createElement("select");width.setAttribute("aria-label","Blockbreite");
-      for(const [n,label] of [[1,"¼"],[2,"½"],[3,"¾"],[4,"Ganz"]])width.add(new Option(label,String(n)));
-      width.value=String(block.width|| (block.type==="gallery"?4:2));sizeLabel.appendChild(width);sizeControls.appendChild(sizeLabel);
-      width.onchange=()=>{const items=homeBlocksLoad();const item=items.find(x=>x.id===block.id);if(item)item.width=Number(width.value);homeBlocksSave(items);render();};
-      const heightLabel=document.createElement("label");heightLabel.textContent="Höhe";
-      const height=document.createElement("select");height.setAttribute("aria-label","Blockhöhe");
-      for(const [value,label] of [["auto","Automatisch"],["compact","Kompakt"],["medium","Mittel"],["tall","Groß"]])height.add(new Option(label,value));
-      if(block.height==="custom")height.add(new Option("Individuell", "custom"));
-      height.value=block.height||"auto";heightLabel.appendChild(height);sizeControls.appendChild(heightLabel);
-      height.onchange=()=>{const items=homeBlocksLoad();const item=items.find(x=>x.id===block.id);if(item){item.height=height.value;if(height.value!=="custom")delete item.heightPx;}homeBlocksSave(items);render();};
       const actions=neuesElement("div","custom-edit","");card.appendChild(actions);
       if(index>0)knopf(actions,"↑","",()=>{const items=homeBlocksLoad();[items[index-1],items[index]]=[items[index],items[index-1]];homeBlocksSave(items);render();});
       if(index<all.length-1)knopf(actions,"↓","",()=>{const items=homeBlocksLoad();[items[index],items[index+1]]=[items[index+1],items[index]];homeBlocksSave(items);render();});
       knopf(actions,"Entfernen","",()=>{homeBlocksSave(homeBlocksLoad().filter(x=>x.id!==block.id));render();});
-      const resize=document.createElement("button");resize.type="button";resize.className="block-resize-handle";resize.textContent="◢";resize.title="Ziehen, um Breite und Höhe zu ändern";resize.setAttribute("aria-label","Blockgröße mit der Maus ändern");card.appendChild(resize);
-      resize.onpointerdown=e=>{
-        if(e.button!==0)return;
-        e.preventDefault();e.stopPropagation();resize.setPointerCapture(e.pointerId);card.classList.add("resizing");
-        const originX=e.clientX,originY=e.clientY,startWidth=card.getBoundingClientRect().width,startHeight=card.getBoundingClientRect().height;
-        const columns=window.matchMedia("(max-width:520px)").matches?1:window.matchMedia("(max-width:800px)").matches?2:homeLayoutLoad();
-        const gap=16,unit=(grid.getBoundingClientRect().width-gap*(columns-1))/columns;
-        const initialSpan=Math.min(columns,Number(block.width)||(block.type==="gallery"?4:2));
-        const minHeight=140;
-        let finalSpan=initialSpan,finalHeight=Math.round(startHeight);
-        const move=ev=>{
-          finalSpan=Math.max(1,Math.min(columns,Math.round((startWidth+ev.clientX-originX+gap)/(unit+gap))));
-          finalHeight=Math.max(minHeight,Math.min(850,Math.round(startHeight+ev.clientY-originY)));
-          card.style.gridColumn="span "+finalSpan;
-          card.style.minHeight=finalHeight+"px";
-        };
-        const end=ev=>{
-          resize.removeEventListener("pointermove",move);resize.removeEventListener("pointerup",end);resize.removeEventListener("pointercancel",cancel);
-          card.classList.remove("resizing");
-          const items=homeBlocksLoad(),item=items.find(x=>x.id===block.id);
-          if(item){item.width=finalSpan;item.height="custom";item.heightPx=finalHeight;homeBlocksSave(items);}
-          render();
-        };
-        const cancel=()=>{resize.removeEventListener("pointermove",move);resize.removeEventListener("pointerup",end);resize.removeEventListener("pointercancel",cancel);card.classList.remove("resizing");render();};
-        resize.addEventListener("pointermove",move);resize.addEventListener("pointerup",end);resize.addEventListener("pointercancel",cancel);
-      };
+
     });
   }
   render();
