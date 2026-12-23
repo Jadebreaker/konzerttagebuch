@@ -648,7 +648,7 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer>
 </script>
 <script defer>
-let konzerte = JSON.parse(localStorage.getItem("konzerte")) || [];
+let konzerte = []; // Cloud-Daten werden nach Anmeldung geladen
 let besitzer = localStorage.getItem("besitzer") || "";
 // Clientseitige UI-Sperre für die Vorschau; keine serverseitige Autorisierung.
 let currentAuthUser = null;
@@ -729,7 +729,7 @@ function zeigeMedien(k, neuLaden = () => blaettern(seite)) {
     if (istAngemeldet()) knopf(kachel, "✕", "weg", async () => {
       if (!confirm("Diese Datei entfernen?")) return;
       k.medien = k.medien.filter((x) => x.id !== m.id);
-      localStorage.setItem("konzerte", JSON.stringify(konzerte));
+      if(currentAuthUser) cloudSaveConcerts(konzerte);
       await medium("delete", m.id);
       neuLaden();
     });
@@ -784,10 +784,13 @@ async function speichern() {
     }
     const liste = [...konzerte];
     liste[stelle] = neu;
-    localStorage.setItem("konzerte", JSON.stringify(liste));
+    if(currentAuthUser){
+      const saved=await cloudSaveConcerts(liste);
+      if(!saved)return;
+    }
     konzerte = liste;
     if (geplanterTransfer) {
-      localStorage.setItem(PLAN_KEY,JSON.stringify(plaeneLaden().filter(p=>p.id!==geplanterTransfer)));
+      cloudSavePlans(plaeneLaden().filter(p=>p.id!==geplanterTransfer));
       geplanterTransfer=null;
     }
     bearbeitet = null;
@@ -1630,10 +1633,8 @@ function statistikDashboard() {
 
 /* V13: Kommende Konzerte, getrennt vom Archiv besuchter Konzerte. */
 const PLAN_KEY = "theGigArchivesGeplantV1";
-function plaeneLaden() {
-  try { const x=JSON.parse(localStorage.getItem(PLAN_KEY)||"[]"); return Array.isArray(x)?x:[]; }
-  catch { return []; }
-}
+let cloudPlans=[];
+function plaeneLaden(){return cloudPlans.slice();}
 function alsBesuchtUebernehmen(plan) {
   if(!istAngemeldet())return;
   neuesKonzert();
@@ -1668,7 +1669,7 @@ function geplanteSeite() {
     const row=neuesElement("div","planned-form-actions","");f.appendChild(row);
     const save=document.createElement("button");save.type="submit";save.className="primaer";save.textContent="Plan speichern";row.appendChild(save);
     const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Abbrechen";cancel.onclick=()=>{editor.textContent="";editing=null;};row.appendChild(cancel);
-    f.onsubmit=(ev)=>{ev.preventDefault();if(!istAngemeldet())return;const all=plaeneLaden();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),band:band.value.trim(),datum:date.value,stadt:city.value.trim(),ort:venue.value.trim(),notiz:note.value.trim(),ticket:status.value,anbieter:anbieter.value.trim(),preis:preis.value,platz:platz.value.trim(),sitz:sitz.value.trim()};if(!item.band||!item.datum)return;const ix=all.findIndex(x=>x.id===editing);if(ix>=0)all[ix]=item;else all.push(item);localStorage.setItem(PLAN_KEY,JSON.stringify(all));editor.textContent="";editing=null;render();};
+    f.onsubmit=(ev)=>{ev.preventDefault();if(!istAngemeldet())return;const all=plaeneLaden();const item={id:editing||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),band:band.value.trim(),datum:date.value,stadt:city.value.trim(),ort:venue.value.trim(),notiz:note.value.trim(),ticket:status.value,anbieter:anbieter.value.trim(),preis:preis.value,platz:platz.value.trim(),sitz:sitz.value.trim()};if(!item.band||!item.datum)return;const ix=all.findIndex(x=>x.id===editing);if(ix>=0)all[ix]=item;else all.push(item);cloudSavePlans(all);editor.textContent="";editing=null;render();};
     editor.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   if(istAngemeldet())knopf(actions,"+ Konzert planen","primaer",()=>form());
@@ -1678,7 +1679,7 @@ function geplanteSeite() {
       card.appendChild(neuesElement("div","planned-date",x.datum?datumText(x.datum):"Termin offen"));card.appendChild(neuesElement("h3","",x.band||"Konzert"));
       card.appendChild(neuesElement("p","",[x.ort,x.stadt].filter(Boolean).join(" · ")||"Ort noch offen"));
       card.appendChild(neuesElement("span","planned-ticket",x.ticket||"Noch kein Ticket"));if(x.notiz)card.appendChild(neuesElement("p","planned-note",x.notiz));
-      if(istAngemeldet()){const buttons=neuesElement("div","planned-card-actions","");card.appendChild(buttons);knopf(buttons,"Als besucht markieren","primaer",()=>alsBesuchtUebernehmen(x));knopf(buttons,"Bearbeiten","",()=>form(x));knopf(buttons,"Entfernen","",()=>{if(!confirm("Diesen geplanten Konzerttermin entfernen?"))return;localStorage.setItem(PLAN_KEY,JSON.stringify(plaeneLaden().filter(y=>y.id!==x.id)));render();});}
+      if(istAngemeldet()){const buttons=neuesElement("div","planned-card-actions","");card.appendChild(buttons);knopf(buttons,"Als besucht markieren","primaer",()=>alsBesuchtUebernehmen(x));knopf(buttons,"Bearbeiten","",()=>form(x));knopf(buttons,"Entfernen","",()=>{if(!confirm("Diesen geplanten Konzerttermin entfernen?"))return;cloudSavePlans(plaeneLaden().filter(y=>y.id!==x.id));render();});}
     }
   }
   render();
@@ -1775,10 +1776,10 @@ function profilBereich() {
 
 /* V17: Blöcke werden für den angemeldeten Benutzer lokal gespeichert. */
 function homeBlockKey(){return "gig_home_blocks_"+(demoSignedIn?"demo":(currentAuthUser?.id||"guest"));}
-function homeBlocksLoad(){try{const x=JSON.parse(localStorage.getItem(homeBlockKey())||"[]");return Array.isArray(x)?x:[];}catch{return [];}}
-function homeBlocksSave(items){localStorage.setItem(homeBlockKey(),JSON.stringify(items));}
+function homeBlocksLoad(){return cloudBlocks.slice();}
+function homeBlocksSave(items){cloudBlocks=items;cloudSaveDashboard();}
 function homeLayoutKey(){return homeBlockKey()+"_layout";}
-function homeLayoutLoad(){const n=Number(localStorage.getItem(homeLayoutKey())||4);return [2,3,4].includes(n)?n:4;}
+function homeLayoutLoad(){return cloudColumns;}
 
 function personalisierteBloecke(){
   if(!istAngemeldet())return;
@@ -1792,7 +1793,7 @@ function personalisierteBloecke(){
   const columns=document.createElement("select");columns.setAttribute("aria-label","Spaltenzahl der Startseite");
   for(const n of [2,3,4])columns.add(new Option(n+" Spalten",String(n)));
   columns.value=String(homeLayoutLoad());controls.appendChild(columns);
-  columns.onchange=()=>{localStorage.setItem(homeLayoutKey(),columns.value);render();};
+  columns.onchange=()=>{cloudColumns=Number(columns.value);cloudSaveDashboard();render();};
   knopf(controls,"+ Block hinzufügen","primaer",()=>{const all=homeBlocksLoad();all.push({id:(crypto.randomUUID?.()||String(Date.now())),type:type.value,width:type.value==="gallery"?4:2,height:"auto",title:type.value==="text"?"Meine Notiz":"",text:""});homeBlocksSave(all);render();});
   const grid=neuesElement("div","custom-home-grid","");section.appendChild(grid);
   function render(){grid.textContent="";grid.style.setProperty("--home-cols",String(homeLayoutLoad()));const all=homeBlocksLoad();if(!all.length){grid.appendChild(neuesElement("p","","Hier kannst du eigene Blöcke hinzufügen und deine Startseite persönlich gestalten."));return;}
@@ -2260,7 +2261,7 @@ function konzert(k) {
   knopf(aktionen, "Löschen", "", () => {
     if (confirm("Wirklich löschen?")) {
       konzerte.splice(konzerte.indexOf(k), 1);
-      localStorage.setItem("konzerte", JSON.stringify(konzerte));
+      if(currentAuthUser) cloudSaveConcerts(konzerte);
       for (const m of k.medien || []) medium("delete", m.id);
       blaettern(1);
     }
@@ -2327,6 +2328,69 @@ function authInit() {
   authClient.auth.onAuthStateChange((event,session)=>{authShowUser(session?.user);if(event==="PASSWORD_RECOVERY")openPasswordDialog();});
   authClient.auth.getUser().then(({data})=>authShowUser(data?.user)).catch(()=>{});
 }
+function downloadLocalBackup(){
+  const keys=["konzerte","theGigArchivesGeplantV1",homeBlockKey(),homeLayoutKey(),profilSchluessel(),"ueberMich","design","schriften"];
+  const snapshot={version:1,exportedAt:new Date().toISOString(),userId:currentAuthUser?.id||null,localStorage:{}};
+  for(const key of keys){const value=localStorage.getItem(key);if(value!==null)snapshot.localStorage[key]=value;}
+  const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="the-gig-archives-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  alert("Backup erstellt. Hinweis: Medien aus IndexedDB sind nicht enthalten. Bitte auch deine Originalfotos und Tickets separat sichern.");
+}
+
+// V26: Benutzerbezogene Cloud-Daten. Keine automatische Übernahme alter lokaler Daten.
+let cloudBlocks=[],cloudColumns=4,cloudLoadedUser=null,cloudBusy=false;
+async function cloudLoadForUser(user){
+  cloudPlans=[];cloudBlocks=[];cloudColumns=4;cloudLoadedUser=null;
+  if(!user || !authClient)return;
+  const uid=user.id;
+  const [c,p,d]=await Promise.all([
+    authClient.from("concerts").select("id,data").eq("user_id",uid),
+    authClient.from("planned_concerts").select("id,data").eq("user_id",uid),
+    authClient.from("dashboard_layouts").select("layout").eq("user_id",uid).maybeSingle()
+  ]);
+  if(currentAuthUser?.id!==uid)return;
+  if(c.error||p.error||d.error){alert("Cloud-Daten konnten nicht geladen werden. Bitte Verbindung und RLS prüfen.");return;}
+  konzerte=(c.data||[]).map(r=>({...r.data,_cloudId:r.id}));
+  cloudPlans=(p.data||[]).map(r=>({...r.data,id:r.id}));
+  cloudBlocks=Array.isArray(d.data?.layout?.blocks)?d.data.layout.blocks:[];
+  cloudColumns=[2,3,4].includes(d.data?.layout?.columns)?d.data.layout.columns:4;
+  cloudLoadedUser=uid;
+  ansichtAktualisieren();
+  if(!startFlaeche.hidden)blaettern(0);
+}
+async function cloudSaveConcerts(items){
+  if(!currentAuthUser || cloudLoadedUser!==currentAuthUser.id){alert("Cloud noch nicht bereit. Bitte neu anmelden.");return false;}
+  const uid=currentAuthUser.id;
+  const rows=items.map(k=>{if(!k._cloudId)k._cloudId=crypto.randomUUID();const data={...k};delete data._cloudId;return {id:k._cloudId,user_id:uid,concert_type:k.art==="festival"?"festival":"concert",data};});
+  if(rows.length){const {error}=await authClient.from("concerts").upsert(rows);if(error){alert("Cloud-Speichern fehlgeschlagen: "+error.message);return false;}}
+  const {data:old,error:readError}=await authClient.from("concerts").select("id").eq("user_id",uid);
+  if(readError)return false;
+  const ids=new Set(rows.map(r=>r.id));const removed=(old||[]).filter(r=>!ids.has(r.id)).map(r=>r.id);
+  if(removed.length){const {error}=await authClient.from("concerts").delete().in("id",removed).eq("user_id",uid);if(error){alert(error.message);return false;}}
+  return true;
+}
+async function cloudSavePlans(items){
+  if(!currentAuthUser || cloudLoadedUser!==currentAuthUser.id)return;
+  const uid=currentAuthUser.id;
+  cloudPlans=items.slice();
+  const rows=items.map(x=>({id:x.id,user_id:uid,data:x}));
+  if(rows.length){const {error}=await authClient.from("planned_concerts").upsert(rows);if(error){alert("Plan konnte nicht gespeichert werden: "+error.message);return;}}
+  const {data:old,error}=await authClient.from("planned_concerts").select("id").eq("user_id",uid);
+  if(error)return;
+  const keep=new Set(rows.map(x=>x.id));const removed=(old||[]).filter(x=>!keep.has(x.id)).map(x=>x.id);
+  if(removed.length){const {error:e}=await authClient.from("planned_concerts").delete().in("id",removed).eq("user_id",uid);if(e){alert(e.message);return;}}
+}
+let dashboardTimer;
+function cloudSaveDashboard(){
+  clearTimeout(dashboardTimer);
+  dashboardTimer=setTimeout(async()=>{
+    if(!currentAuthUser||cloudLoadedUser!==currentAuthUser.id)return;
+    const {error}=await authClient.from("dashboard_layouts").upsert({user_id:currentAuthUser.id,layout:{blocks:cloudBlocks,columns:cloudColumns},updated_at:new Date().toISOString()});
+    if(error)alert("Dashboard konnte nicht gespeichert werden: "+error.message);
+  },400);
+}
+
 function authShowUser(user) {
   if(demoSignedIn) return;
   const changed = currentAuthUser?.id !== (user?.id || undefined);
@@ -2345,6 +2409,7 @@ function authShowUser(user) {
     const logout = document.createElement("button"); logout.type="button";logout.textContent="Abmelden";
     logout.onclick = async () => { const {error}=await authClient.auth.signOut({scope:"local"});if(error)alert(error.message); };
     accountActions.appendChild(logout);
+    const backup=document.createElement("button");backup.type="button";backup.textContent="Backup herunterladen";backup.title="Lokale Daten vor der Cloud-Umstellung sichern";backup.onclick=downloadLocalBackup;accountActions.appendChild(backup);
     const change=document.createElement("button");change.textContent="Passwort ändern";change.onclick=()=>openPasswordDialog();accountActions.appendChild(change);
   } else {
     accountStatus.textContent = "Entdecke The Gig Archives";
@@ -2354,7 +2419,7 @@ function authShowUser(user) {
       b.onclick=()=>authOpen(mode);accountActions.appendChild(b);
     }
   }
-  if(changed) ansichtAktualisieren();
+  if(changed){konzerte=[];cloudLoadForUser(user);ansichtAktualisieren();}
 }
 function authOpen(mode) {
   authMode=mode;
