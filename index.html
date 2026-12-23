@@ -585,6 +585,32 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 #start .custom-card .block-drag-handle{cursor:grab;display:inline-flex;align-items:center;justify-content:center;font:700 13px Inter,system-ui,sans-serif;color:#d7adff;border:1px solid var(--linie);border-radius:8px;padding:6px 9px;margin:0 0 10px;user-select:none;}
 #start .custom-card .block-drag-handle:active{cursor:grabbing;}
 #authFeedback.auth-error{color:#ff7c91!important;background:rgba(210,48,78,.13);border:1px solid rgba(255,100,130,.4);border-radius:9px;padding:11px 13px;font-weight:600;line-height:1.5;}
+
+/* V27 visual refresh */
+#passwordDialog{width:min(480px,95vw);padding:30px;border:1px solid #53436e;border-radius:18px;background:#1d1b2b;color:#fff;font:15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 20px 60px #0008}
+#passwordDialog::backdrop{background:#080513bb}
+#passwordDialog h2{font:800 26px Inter,system-ui,sans-serif;text-align:left;margin-bottom:22px}
+#passwordDialog form{display:grid;gap:18px}
+#passwordDialog label{display:grid;gap:8px;font:600 14px Inter,system-ui,sans-serif}
+#passwordDialog input{padding:12px;border:1px solid #53436e;border-radius:9px;background:#151322;color:#fff;font:15px Inter,system-ui,sans-serif}
+#passwordDialog .auth-submit{padding:12px;border:0;border-radius:9px;background:#a54cf0;color:white;font:700 15px Inter,system-ui,sans-serif}
+#passwordDialog .auth-close{position:absolute;right:15px;top:12px;font:20px Inter,system-ui,sans-serif}
+#buch:not(.editor-modus){max-width:1100px;gap:16px;padding:18px;background:transparent;box-shadow:none;perspective:none;font:15px/1.6 Inter,system-ui,sans-serif}
+#buch:not(.editor-modus)::before,#buch:not(.editor-modus) .seite::before,#buch:not(.editor-modus) .seite::after{display:none!important}
+#buch:not(.editor-modus) .seite{min-height:520px;padding:34px 30px 86px;border:1px solid #383449;border-radius:18px;background:var(--papier);box-shadow:0 12px 35px #0002;font:15px/1.65 Inter,system-ui,sans-serif}
+#buch:not(.editor-modus) .linien{background-image:none}
+#buch:not(.editor-modus) h1,#buch:not(.editor-modus) h2,#buch:not(.editor-modus) h3{font-family:Inter,system-ui,sans-serif;font-weight:800}
+#buch:not(.editor-modus) h2{font-size:clamp(22px,2.5vw,30px);text-align:left}
+#buch:not(.editor-modus) h2::after{margin:12px 0 0}
+#buch:not(.editor-modus) .wert{font:600 16px/1.6 Inter,system-ui,sans-serif}
+#buch:not(.editor-modus) p,#buch:not(.editor-modus) ol{line-height:1.7}
+#buch:not(.editor-modus) button,#buch:not(.editor-modus) input,#buch:not(.editor-modus) select{font-family:Inter,system-ui,sans-serif;font-size:14px}
+#buch:not(.editor-modus) .seite img{transform:none;border:0;border-radius:12px;box-shadow:none}
+#buch:not(.editor-modus) .ecke{width:auto;height:auto;bottom:20px;padding:10px 16px;border:1px solid #8f48db;border-radius:10px;background:#a44ef0;color:white}
+#buch:not(.editor-modus) #vor{right:20px}#buch:not(.editor-modus) #zurueck{left:20px}
+#buch:not(.editor-modus) .start{bottom:20px}
+#buch:not(.editor-modus) .vorwaerts #rechts,#buch:not(.editor-modus) .rueckwaerts #links{animation:none}
+@media(max-width:700px){#buch:not(.editor-modus){grid-template-columns:1fr}#buch:not(.editor-modus) .seite{min-height:340px;padding:24px 20px 80px}}
 </style>
 
 <nav id="navi" hidden></nav>
