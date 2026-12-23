@@ -1621,8 +1621,11 @@ function galerieSeite() {
   startFlaeche.appendChild(kopf);
   const kandidaten=[];
   for(const k of [...konzerte].sort((a,b)=>(b.datum||"").localeCompare(a.datum||""))) {
-    for(const url of [k.foto,...(k.merch||[])].filter(Boolean)) kandidaten.push({k,url});
-    for(const m of (k.medien||[]).filter(m=>!m.video)) kandidaten.push({k,id:m.id});
+    if(k.fotoPath) kandidaten.push({k,path:k.fotoPath});
+    else if(k.foto) kandidaten.push({k,url:k.foto});
+    if(k.merchPaths?.length) for(const path of k.merchPaths) kandidaten.push({k,path});
+    else for(const url of (k.merch||[]).filter(Boolean)) kandidaten.push({k,url});
+    for(const m of (k.medien||[]).filter(m=>!m.video)) kandidaten.push({k,id:m.id,path:m.path});
   }
   const controls=neuesElement("div","gallery-controls","");
   const search=document.createElement("input");search.type="search";search.placeholder="Künstler oder Stadt suchen";search.setAttribute("aria-label","Galerie durchsuchen");
@@ -1640,11 +1643,13 @@ function galerieSeite() {
       grid.appendChild(neuesElement("p","gallery-empty",kandidaten.length?"Keine Bilder für diese Auswahl gefunden.":"Noch keine Fotos vorhanden. Lade bei einem Konzert oder Festival Bilder hoch, damit sie hier erscheinen."));
       return;
     }
-    for(const {k,url,id} of matches) {
+    for(const {k,url,id,path} of matches) {
       const card=neuesElement("article","gallery-card","");
       const img=document.createElement("img");img.className="gallery-photo";img.alt="Erinnerungsbild zu "+(k.band||"Konzert");img.loading="lazy";
-      if(url)img.src=url;
+      if(path){tgaSigned(path).then(signed=>{if(signed&&img.isConnected)img.src=signed;}).catch(()=>{img.alt="Bild momentan nicht verfügbar";});}
+      else if(url)img.src=url;
       else medium("get",id).then(datei=>{if(datei&&img.isConnected){const a=URL.createObjectURL(datei);adressen.push(a);img.src=a;}}).catch(()=>{});
+      img.onerror=()=>{img.removeAttribute("src");img.alt="Bild momentan nicht verfügbar";};
       const info=neuesElement("div","gallery-card-info","");
       info.appendChild(neuesElement("strong","",k.band||"Ohne Namen"));
       info.appendChild(neuesElement("small","",[datumText(k.datum),k.stadt].filter(Boolean).join(" · ")));
