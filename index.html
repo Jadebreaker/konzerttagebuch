@@ -719,6 +719,22 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 .tga-suggest-list button{display:block;width:100%;text-align:left;border:0;border-radius:7px;background:transparent;color:#f3ecfa;padding:10px 12px;font:400 14px Inter,system-ui,sans-serif;cursor:pointer}
 .tga-suggest-list button:hover,.tga-suggest-list button.active{background:#55336d;color:white}
 .crew-multi-option[hidden]{display:none!important}
+
+/* V50: nutzerfreundliche Design-Einstellungen */
+#buch.flach .themen[hidden]{display:none!important}
+#buch.flach .tga-settings-quick{grid-column:1/-1;background:var(--papier,#201b2b);border:1px solid var(--linie,#493b58);border-radius:16px;padding:22px;margin:10px 0 20px}
+#buch.flach .tga-settings-quick h3{font:750 21px Inter,system-ui,sans-serif;margin:0 0 7px}
+#buch.flach .tga-settings-quick p{font:14px/1.6 Inter,system-ui,sans-serif;margin:0 0 14px}
+.tga-settings-presets{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.tga-settings-presets button{font:650 14px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--linie,#654675);padding:10px 15px;background:var(--knopf,#55336d);color:var(--tinte,#fff);cursor:pointer}
+.tga-settings-option{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font:600 14px Inter,system-ui,sans-serif}
+.tga-settings-option select{min-width:180px;padding:10px;border-radius:9px;background:var(--papier,#211b2a);color:var(--tinte,#fff);border:1px solid var(--linie,#654675)}
+#buch.flach .tga-settings-hint{font-size:12px;opacity:.7;margin:12px 0 0}
+#buch.flach .tga-settings-advanced{margin:18px 0;padding:15px;border:1px solid var(--linie,#654675);border-radius:12px;grid-column:1/-1}
+.tga-settings-advanced summary{font:700 15px Inter,system-ui,sans-serif;cursor:pointer;padding:4px}
+.tga-settings-advanced-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding-top:16px}
+.tga-settings-advanced-content label{font:14px Inter,system-ui,sans-serif}
+.tga-compact #start .home-card,.tga-compact #start .stats-panel,.tga-compact #start .gallery-card{padding:12px!important;margin-block:6px!important}
 </style>
 
 <nav id="navi" hidden></nav>
@@ -1208,6 +1224,7 @@ function designAnwenden() {
   }
   buch.classList.toggle("ohne-deko", !design.deko);
   design.version = 2;
+  document.body.classList.toggle("tga-compact",design.dichte==="compact");
   localStorage.setItem("design", JSON.stringify(design));
 }
 
@@ -1447,6 +1464,42 @@ function einstellungen() {
     if (anker) anker.before(neuesElement("h3", "settings-subtitle", titel));
   }
   rechts.prepend(neuesElement("h3", "settings-subtitle", "Persönliche Gestaltung"));
+  // V50: wenige wichtige Optionen direkt sichtbar, seltene Optionen im Expertenbereich.
+  const quick=neuesElement("section","tga-settings-quick","");
+  quick.appendChild(neuesElement("h3","","Dein persönlicher Look"));
+  quick.appendChild(neuesElement("p","","Wähle einen Stil und passe die wichtigsten Farben an. Weitere Möglichkeiten findest du unter Erweiterte Gestaltung."));
+  const presetRow=neuesElement("div","tga-settings-presets","");quick.appendChild(presetRow);
+  for(const [name,values] of Object.entries(themen)){
+    const btn=document.createElement("button");btn.type="button";btn.textContent=name;
+    btn.onclick=()=>{design={...hell,...values};designAnwenden();einstellungen();};presetRow.appendChild(btn);
+  }
+  const modeRow=neuesElement("label","tga-settings-option","Abstände & Darstellung");
+  const density=document.createElement("select");
+  density.add(new Option("Komfortabel","normal"));density.add(new Option("Kompakt","compact"));
+  density.value=design.dichte||"normal";
+  density.onchange=()=>{design.dichte=density.value;designAnwenden();};modeRow.appendChild(density);quick.appendChild(modeRow);
+  const hint=neuesElement("p","tga-settings-hint","Die Auswahl gilt für deine Ansicht in diesem Browser. Konzertdaten und andere Konten werden nicht verändert.");quick.appendChild(hint);
+  links.prepend(quick);
+  // Vorhandene Theme-Knöpfe nicht doppelt anzeigen.
+  reihe.hidden=true;
+  const details=document.createElement("details");details.className="tga-settings-advanced";
+  const summary=document.createElement("summary");summary.textContent="Erweiterte Gestaltung: Farben, Schriften und Effekte";details.appendChild(summary);
+  const advancedContent=neuesElement("div","tga-settings-advanced-content","");details.appendChild(advancedContent);
+  const keepDirect=["Akzent","Hintergrund","Schrift Text"];
+  for(const label of [...links.querySelectorAll(":scope > label.farbe")]){
+    const text=label.firstChild?.textContent?.trim()||"";
+    if(!keepDirect.includes(text))advancedContent.appendChild(label);
+  }
+  for(const el of [...links.children]){
+    if(el.classList.contains("upload")||el.classList.contains("settings-subtitle")){
+      if(el.classList.contains("upload"))advancedContent.appendChild(el);
+      else el.remove();
+    }
+  }
+  links.appendChild(details);
+  const existingReset=[...unten.querySelectorAll("button")].find(b=>b.textContent.includes("Zurücksetzen"));
+  if(existingReset){existingReset.textContent="Design auf Standard zurücksetzen";existingReset.onclick=()=>{if(!confirm("Deine persönlichen Design-Einstellungen zurücksetzen? Konzertdaten bleiben erhalten."))return;design={...standard};designAnwenden();einstellungen();};}
+
 }
 
 // Alben: ein Album pro Konzert
