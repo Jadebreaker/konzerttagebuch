@@ -693,6 +693,18 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 .crew-multi-new{margin-top:9px;width:100%;box-sizing:border-box}
 .crew-multi-menu>button{margin-top:8px}
 
+/* Einheitliche Statistik-Typografie und Bearbeitungsmodus */
+.stats-dashboard,.stats-dashboard button,.stats-dashboard input,.stats-dashboard select{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+.stats-dashboard h2{font-size:22px!important;line-height:1.3!important}
+.stats-dashboard h3{font-size:18px!important;line-height:1.35!important}
+.stats-dashboard p,.stats-dashboard li,.stats-dashboard label,.stats-dashboard input,.stats-dashboard select{font-size:14px!important;line-height:1.55}
+.stats-dashboard button{font-size:13px!important}
+.stats-dashboard .stat-block-custom[hidden]{display:none!important}
+.stats-dashboard .stats-editing{outline:1px dashed #9d5ee6;outline-offset:3px}
+.stats-dashboard .stats-dragging{opacity:.45}
+.stats-dashboard .stats-drop-target{outline:2px solid #bd78ff;outline-offset:3px;background-color:rgba(155,85,230,.12)}
+.stat-drag-handle{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:8px;background:#503069;color:#fff!important;cursor:grab;user-select:none;touch-action:none;font-size:13px!important}
+.stat-drag-handle:active{cursor:grabbing}
 /* Frei sortierbare Statistikblöcke */
 .stat-block-custom{margin:12px 0;min-width:0}
 .stat-block-custom.stats-panel-wide{grid-column:auto}
@@ -700,6 +712,13 @@ body { min-height:100vh; min-height:100dvh; justify-content:flex-start; align-it
 .stat-block-toolbar span{font-size:13px;font-weight:700;margin-right:auto;color:#d9c2ef}
 .stat-block-toolbar button{padding:6px 10px;border:1px solid #70419a;border-radius:8px;background:#30213e;color:#eee;cursor:pointer}
 .stat-block-muted{opacity:.5}
+
+/* V48: Einheitliche Suchfelder mit Vorschlagsliste */
+.tga-suggest-list{position:fixed;z-index:99999;max-height:260px;overflow-y:auto;background:#242033;border:1px solid #a65df3;border-radius:10px;box-shadow:0 16px 36px #0009;padding:5px;font-family:Inter,system-ui,sans-serif}
+.tga-suggest-list[hidden]{display:none!important}
+.tga-suggest-list button{display:block;width:100%;text-align:left;border:0;border-radius:7px;background:transparent;color:#f3ecfa;padding:10px 12px;font:400 14px Inter,system-ui,sans-serif;cursor:pointer}
+.tga-suggest-list button:hover,.tga-suggest-list button.active{background:#55336d;color:white}
+.crew-multi-option[hidden]{display:none!important}
 </style>
 
 <nav id="navi" hidden></nav>
@@ -1941,18 +1960,18 @@ function statistikDashboard() {
     const order=[...cloudStatsOrder.filter(k=>mapped.has(k)),...keys.filter(k=>!cloudStatsOrder.includes(k))];
     const move=(key,delta)=>{const a=order.indexOf(key),b=a+delta;if(b<0||b>=order.length)return;[order[a],order[b]]=[order[b],order[a]];cloudStatsOrder=order.slice();cloudSaveDashboard();render();};
     for(const key of order){const el=mapped.get(key);if(!el)continue;
-      el.classList.add("stat-block-custom");el.draggable=statsEditing;
+      el.classList.add("stat-block-custom");el.draggable=false;el.classList.toggle("stats-editing",statsEditing);
       el.hidden=!statsEditing&&cloudStatsHidden.includes(key);
       if(statsEditing){
         const toolbar=neuesElement("div","stat-block-toolbar","");
         const label=neuesElement("span","",key==="kpis"?"Meine Kennzahlen":key);toolbar.appendChild(label);
         knopf(toolbar,"↑","",()=>move(key,-1));knopf(toolbar,"↓","",()=>move(key,1));
         knopf(toolbar,cloudStatsHidden.includes(key)?"Einblenden":"Ausblenden","",()=>{cloudStatsHidden=cloudStatsHidden.includes(key)?cloudStatsHidden.filter(k=>k!==key):[...cloudStatsHidden,key];cloudSaveDashboard();render();});
-        el.prepend(toolbar);
+        const handle=document.createElement("span");handle.className="stat-drag-handle";handle.textContent="⠿ Verschieben";handle.draggable=true;handle.title="Zum Verschieben ziehen";toolbar.prepend(handle);el.prepend(toolbar);
         el.classList.toggle("stat-block-muted",cloudStatsHidden.includes(key));
-        el.ondragstart=e=>e.dataTransfer.setData("text/plain",key);
-        el.ondragover=e=>e.preventDefault();
-        el.ondrop=e=>{e.preventDefault();const from=e.dataTransfer.getData("text/plain");if(from===key||!order.includes(from))return;const next=order.filter(k=>k!==from);next.splice(next.indexOf(key),0,from);cloudStatsOrder=next;cloudSaveDashboard();render();};
+        handle.ondragstart=e=>{e.stopPropagation();e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",key);el.classList.add("stats-dragging");};handle.ondragend=()=>el.classList.remove("stats-dragging");
+        el.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect="move";el.classList.add("stats-drop-target");};el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove("stats-drop-target");};
+        el.ondrop=e=>{e.preventDefault();el.classList.remove("stats-drop-target");const from=e.dataTransfer.getData("text/plain");if(from===key||!order.includes(from))return;const next=order.filter(k=>k!==from);next.splice(next.indexOf(key),0,from);cloudStatsOrder=next;cloudSaveDashboard();render();};
       }
       body.appendChild(el);
     }
@@ -1991,6 +2010,7 @@ function geplanteSeite() {
     const date=field("Datum","date",record?.datum,true);
     const city=field("Stadt","text",record?.stadt);
     const venue=field("Veranstaltungsort","text",record?.ort);
+    tgaAutocomplete(band,"event");tgaAutocomplete(city,"city");tgaAutocomplete(venue,"venue");
     const note=field("Notiz / Vorfreude","text",record?.notiz);
     const anbieter=field("Ticketanbieter","text",record?.anbieter);
     const preis=field("Ticketpreis (€)","number",record?.preis);preis.min="0";preis.step="0.01";
@@ -2023,6 +2043,10 @@ function geplanteSeite() {
     crewAddButton.onclick=()=>{for(const n of splitCrew(crewNew.value)){if(!names.has(n)){names.add(n);crewAdd(n);}selected.add(n);}
       for(const check of crewOptions.querySelectorAll('input[type="checkbox"]'))check.checked=selected.has(check.value);
       crewNew.value="";crewRefresh();};
+    tgaAutocomplete(crewNew,"crew",true);
+    const crewSearch=document.createElement("input");crewSearch.type="search";crewSearch.placeholder="Vorhandene Crew suchen ...";crewSearch.className="crew-multi-new";
+    crewOptions.before(crewSearch);
+    crewSearch.oninput=()=>{const q=crewSearch.value.trim().toLocaleLowerCase("de");for(const row of crewOptions.children)row.hidden=!row.textContent.toLocaleLowerCase("de").includes(q);};
     crewNew.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();crewAddButton.click();}};
     crewMenu.append(crewNew,crewAddButton);crewWrap.appendChild(crewMenu);f.appendChild(crewWrap);crewRefresh();
     const sitz=field("Block / Reihe / Platz (optional)","text",record?.sitz);
@@ -2434,6 +2458,81 @@ function bandsVon(k) {
 }
 
 
+
+// V48: einheitliche Vorschläge aus den eigenen gespeicherten Einträgen.
+function tgaSplitCrew(v){return String(v||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);}
+function tgaSuggestionValues(kind){
+  const plans=typeof plaeneLaden==="function"?plaeneLaden():[];
+  const vals=[];
+  const add=v=>{if(typeof v==="string"&&v.trim())vals.push(v.trim());};
+  for(const k of konzerte){
+    if(kind==="artist"&&k.art!=="festival")add(k.band);
+    if(kind==="festival"&&k.art==="festival")add(k.band);
+    if(kind==="event")add(k.band);
+    if(kind==="city")add(k.stadt);
+    if(kind==="venue")add(k.ort);
+    if(kind==="crew")tgaSplitCrew(k.crew).forEach(add);
+  }
+  for(const p of plans){
+    if(kind==="event")add(p.band);
+    if(kind==="city")add(p.stadt);
+    if(kind==="venue")add(p.ort);
+    if(kind==="crew")tgaSplitCrew(p.crew).forEach(add);
+  }
+  return [...new Map(vals.map(v=>[v.toLocaleLowerCase("de"),v])).values()].sort((a,b)=>a.localeCompare(b,"de"));
+}
+function tgaAutocomplete(input,kind,multiple=false){
+  if(!input||input.dataset.tgaAutocomplete)return;
+  input.dataset.tgaAutocomplete="1";
+  input.setAttribute("autocomplete","off");
+  input.setAttribute("aria-autocomplete","list");
+  const list=document.createElement("div");list.className="tga-suggest-list";list.hidden=true;
+  document.body.appendChild(list);
+  let current=[];let active=-1;
+  const token=()=>multiple?input.value.split(/[,;\n]/).pop().trim():input.value.trim();
+  function close(){list.hidden=true;active=-1;}
+  function select(v){
+    if(multiple){const existing=tgaSplitCrew(input.value);if(!/[,;\n]\s*$/.test(input.value))existing.pop();
+      if(!existing.some(x=>x.toLocaleLowerCase("de")===v.toLocaleLowerCase("de")))existing.push(v);
+      input.value=existing.join(", ")+", ";
+    }else input.value=v;
+    input.dispatchEvent(new Event("input",{bubbles:true}));close();input.focus();
+  }
+  function render(){
+    const q=token().toLocaleLowerCase("de");
+    const all=tgaSuggestionValues(typeof kind==="function"?kind():kind);
+    const chosen=multiple?tgaSplitCrew(input.value).slice(0,/[,;\n]\s*$/.test(input.value)?undefined:-1).map(x=>x.toLocaleLowerCase("de")):[];
+    current=all.filter(v=>!chosen.includes(v.toLocaleLowerCase("de"))&&(!q||v.toLocaleLowerCase("de").includes(q))).slice(0,9);
+    list.replaceChildren();active=-1;
+    if(!current.length){close();return;}
+    const r=input.getBoundingClientRect();
+    list.style.left=Math.max(8,r.left)+"px";list.style.top=Math.min(innerHeight-80,r.bottom+4)+"px";
+    list.style.width=Math.min(r.width,innerWidth-16)+"px";
+    for(const v of current){const b=document.createElement("button");b.type="button";b.textContent=v;b.onmousedown=e=>e.preventDefault();b.onclick=()=>select(v);list.appendChild(b);}
+    list.hidden=false;
+  }
+  input.addEventListener("input",render);
+  input.addEventListener("focus",render);
+  input.addEventListener("keydown",e=>{
+    if(list.hidden)return;
+    if(e.key==="Escape"){close();return;}
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();active=(active+(e.key==="ArrowDown"?1:-1)+current.length)%current.length;
+      [...list.children].forEach((b,i)=>b.classList.toggle("active",i===active));
+    }else if(e.key==="Enter"&&active>=0){e.preventDefault();select(current[active]);}
+  });
+  input.addEventListener("blur",()=>setTimeout(close,160));
+  window.addEventListener("scroll",close,true);
+  window.addEventListener("resize",close);
+}
+function tgaBindConcertSuggestions(){
+  tgaAutocomplete(document.getElementById("band"),()=>artWahl.value==="festival"?"festival":"artist");
+  tgaAutocomplete(document.getElementById("stadt"),"city");
+  tgaAutocomplete(document.getElementById("ort"),"venue");
+  tgaAutocomplete(document.getElementById("crew"),"crew",true);
+  const crew=document.getElementById("crew");if(crew)crew.placeholder="Concert Crew: Namen eingeben oder auswählen (mehrere möglich)";
+}
+
 function formularModernisieren() {
   if (formular.dataset.modern === "1") return;
   formular.dataset.modern = "1";
@@ -2499,6 +2598,7 @@ function neuesKonzert(k) {
   bearbeitet = k || null;
   leeren();
   formularModernisieren();
+  tgaBindConcertSuggestions();
   buch.classList.add("editor-modus");
   links.appendChild(neuesElement("h2", "", k ? "Eintrag bearbeiten" : "Neuer Eintrag"));
   links.appendChild(formular);
